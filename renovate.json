@@ -41,6 +41,12 @@
       "description": "Our own packages skip the release-age delay, as in pnpm-workspace.yaml",
       "matchPackageNames": ["@openshock/**"],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Prettier and its plugins reformat the code when bumped, and Renovate cannot run the formatter, so they get their own PR for a human to format",
+      "matchPackageNames": ["prettier", "prettier-plugin-*"],
+      "groupName": "prettier",
+      "automerge": false
     }
   ]
 }
