@@ -123,3 +123,11 @@ The shadcn-svelte components are owned here. To pull registry updates and re-app
 project customizations, run `pnpm run update-shadcn`. See
 [`src/lib/components/ui/README.md`](src/lib/components/ui/README.md) for the list of
 customizations and [`NOTES.md`](NOTES.md) for maintainer context.
+
+## Security
+
+Found a security vulnerability? **Please do not open a public issue.** Report it privately as described in the [OpenShock security policy](https://github.com/OpenShock/.github/blob/master/SECURITY.md).
+
+## Sponsor
+
+You can support the OpenShock dev team here: [Sponsor OpenShock](https://github.com/sponsors/OpenShock)
