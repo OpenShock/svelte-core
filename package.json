@@ -68,6 +68,7 @@
 		"./components/ui/field": "./src/lib/components/ui/field/index.ts",
 		"./components/ui/input": "./src/lib/components/ui/input/index.ts",
 		"./components/ui/input-group": "./src/lib/components/ui/input-group/index.ts",
+		"./components/ui/input-otp": "./src/lib/components/ui/input-otp/index.ts",
 		"./components/ui/label": "./src/lib/components/ui/label/index.ts",
 		"./components/ui/menubar": "./src/lib/components/ui/menubar/index.ts",
 		"./components/ui/pagination": "./src/lib/components/ui/pagination/index.ts",

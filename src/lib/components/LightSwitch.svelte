@@ -96,8 +96,10 @@
     {#each Object.values(ColorScheme) as value (value)}
       <DropdownMenu.Item
         class="cursor-pointer capitalize"
-        onclick={() => evaluateLightSwitch(value)}>{schemeLabels[value]()}</DropdownMenu.Item
+        onclick={() => evaluateLightSwitch(value)}
       >
+        {schemeLabels[value]()}
+      </DropdownMenu.Item>
     {/each}
   </DropdownMenu.Content>
 </DropdownMenu.Root>
