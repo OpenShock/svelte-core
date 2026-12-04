@@ -134,7 +134,7 @@
 		"@inlang/plugin-i18next": "^6.5.3",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.70.0",
-		"@sveltejs/adapter-auto": "^8.0.0",
+		"@sveltejs/adapter-auto": "^9.0.0",
 		"@sveltejs/kit": "^3.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
