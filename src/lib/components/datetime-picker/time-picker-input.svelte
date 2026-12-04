@@ -26,6 +26,7 @@
     type TimePickerType,
     getArrowByType,
     getDateByType,
+    getTypedValue,
     setDateByType,
   } from './time-picker-utils';
 
@@ -52,6 +53,8 @@
     ...restProps
   }: TimePickerInputProps = $props();
 
+  const uid = $props.id();
+
   let flag = $state<boolean>(false);
 
   // derived display value, updates when `time` or `picker` change
@@ -65,21 +68,6 @@
       return () => clearTimeout(timer);
     }
   });
-
-  function calculateNewValue(key: string) {
-    const cur = calculatedValue.padStart(2, '0');
-    const raw = flag ? cur[0] + key : key + cur[1];
-    let num = Number.parseInt(raw, 10);
-
-    num =
-      picker === '12hours'
-        ? Math.min(Math.max(num, 1), 12)
-        : picker === 'hours'
-          ? Math.min(Math.max(num, 0), 23)
-          : Math.min(Math.max(num, 0), 60);
-
-    return String(num).padStart(2, '0');
-  }
 
   function handleKeyDown(e: KeyboardEvent) {
     if (e.key === 'Tab') return;
@@ -106,7 +94,7 @@
     }
 
     if (isDigit) {
-      const newVal = calculateNewValue(e.key);
+      const newVal = getTypedValue(calculatedValue, e.key, flag, picker);
       if (flag) onRightFocus?.();
       flag = !flag;
 
@@ -119,7 +107,7 @@
 
 <Input
   bind:ref
-  id={id || picker}
+  id={id ?? `${uid}-${picker}`}
   name={name || picker}
   class={cn(
     'w-12 text-center font-mono text-base tabular-nums caret-transparent focus:bg-accent focus:text-accent-foreground [&::-webkit-inner-spin-button]:appearance-none',

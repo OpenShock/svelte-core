@@ -1,24 +1,23 @@
 <script lang="ts">
-  import { Button } from '@openshock/svelte-core/components/ui/button/index.js';
-  import { Input } from '@openshock/svelte-core/components/ui/input/index.js';
-  import { Toaster } from '@openshock/svelte-core/components/ui/sonner/index.js';
-  import { toast } from 'svelte-sonner';
+  import * as Card from '@openshock/svelte-core/components/ui/card/index.js';
+  import PageHeader from '@openshock/svelte-core/components/PageHeader.svelte';
+  import { nav } from './_playground/nav';
 </script>
 
-<Toaster theme="system" />
+<PageHeader
+  title="@openshock/svelte-core"
+  subtitle="Every component, helper and piece of state the shared OpenShock UI ships, consumed by its package name exactly as a downstream app would."
+/>
 
-<main class="mx-auto flex max-w-md flex-col gap-4 p-8">
-  <h1 class="text-2xl font-bold">@openshock/svelte-core</h1>
-  <p class="text-sm text-muted-foreground">
-    Dev playground for the shared OpenShock UI. Components here are consumed exactly as a downstream
-    app would.
-  </p>
-
-  <Input placeholder="An input from the shared library" />
-
-  <div class="flex gap-2">
-    <Button onclick={() => toast.success('Hello from the shared toaster')}>Show toast</Button>
-    <Button variant="outline">Outline</Button>
-    <Button variant="destructive">Destructive</Button>
-  </div>
-</main>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {#each nav as item (item.href)}
+    <a href={item.href} class="group">
+      <Card.Root class="h-full transition-colors group-hover:border-primary">
+        <Card.Header>
+          <Card.Title>{item.title}</Card.Title>
+          <Card.Description>{item.description}</Card.Description>
+        </Card.Header>
+      </Card.Root>
+    </a>
+  {/each}
+</div>

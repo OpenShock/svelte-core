@@ -54,6 +54,22 @@ Then import components by subpath:
 <Button>Click me</Button>
 ```
 
+### Temporal
+
+The date/time helpers in `utils/temporal` and `utils/temporal-ticker` use the global
+`Temporal` API. `temporal-polyfill` is an optional peer dependency, so if your app uses
+these helpers and its runtime has no native `Temporal`, install the polyfill and load it
+once at startup, before anything that imports them:
+
+```sh
+pnpm i temporal-polyfill
+```
+
+```ts
+// e.g. src/hooks.client.ts / hooks.server.ts, or your app's entry point
+import 'temporal-polyfill/global';
+```
+
 ## Localization
 
 The strings this package renders itself (dialog and pagination buttons, screen-reader

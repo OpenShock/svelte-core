@@ -7,6 +7,7 @@
     ZonedDateTime,
     getLocalTimeZone,
     now,
+    toCalendarDate,
   } from '@internationalized/date';
   import { CalendarIcon } from '@lucide/svelte';
   import { buttonVariants } from '@openshock/svelte-core/components/ui/button/index.js';
@@ -16,7 +17,6 @@
   import TimePicker from './time-picker.svelte';
 
   let contentRef = $state<HTMLElement | null>(null);
-  let dateValue = $state<DateValue>();
 
   let {
     date = $bindable<ZonedDateTime>(),
@@ -40,18 +40,22 @@
     })
   );
 
-  let time = $state(new Time(date?.hour ?? 0, date?.minute ?? 0));
+  // Both follow the `date` prop (initially and on external changes). They are
+  // writable deriveds so the child components can update them locally; every user
+  // edit is written back to `date`, which re-derives the same value (no loop).
+  let dateValue = $derived<DateValue | undefined>(date ? toCalendarDate(date) : undefined);
+  let time = $derived(new Time(date?.hour ?? 0, date?.minute ?? 0, date?.second ?? 0));
 
   function onValueChange(_date: DateValue | undefined) {
-    if (!date) {
-      date = now(getLocalTimeZone());
-      time = new Time(date.hour, date.minute, date.second); // set to current time aswell if empty
-    }
+    if (!_date) return;
 
-    date = date?.set({
-      year: _date?.year,
-      month: _date?.month,
-      day: _date?.day,
+    // empty start: fill in the current time as well
+    const base = date ?? now(getLocalTimeZone());
+
+    date = base.set({
+      year: _date.year,
+      month: _date.month,
+      day: _date.day,
     });
 
     setDate?.(date);
@@ -88,6 +92,6 @@
       <TimePicker bind:time setTime={(time) => time && setTime(time)} />
     </div>
 
-    <Calendar {onValueChange} {locale} type="single" bind:value={dateValue} />
+    <Calendar {onValueChange} {locale} type="single" preventDeselect bind:value={dateValue} />
   </Popover.Content>
 </Popover.Root>

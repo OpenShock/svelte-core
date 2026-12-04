@@ -62,3 +62,19 @@ updating here and in the script.
 - Strip the registry's `eslint-disable-next-line @typescript-eslint/no-explicit-any`
   comments; `eslint.config.js` never registers the typescript-eslint rules, so eslint
   errors on the unknown rule name
+
+### Upstream bug fixes
+
+Functional registry defects only (no cosmetic changes). Drop a fix once upstream
+ships it; the patch will stop applying.
+
+- **Command dialog (`command-dialog.svelte`)**: move the sr-only header inside
+  `Dialog.Content` so it is part of the dialog; pass only `onOpenChange` /
+  `onOpenChangeComplete` to `Dialog.Root` and the remaining props to `Command`
+- **Calendar captions (`calendar-caption.svelte`, `range-calendar-caption.svelte`)**:
+  label dropdown layouts from the rendered `month` instead of `placeholder`, so each
+  month shows its own label when `numberOfMonths > 1`
+- **Chart tooltip (`chart-tooltip.svelte`)**: don't call `toLocaleString()` on a
+  `null` value
+- **Menubar checkbox item (`menubar-checkbox-item.svelte`)**: add
+  `data-disabled:opacity-50` so disabled items look disabled

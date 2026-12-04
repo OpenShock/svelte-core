@@ -53,4 +53,16 @@ describe('calculateStringEntropy', () => {
     const expectedMixed = Math.log2(total);
     expect(calculateStringEntropy(mixed)).toBeCloseTo(expectedMixed);
   });
+
+  it('stays finite for long strings', () => {
+    // 200 chars over 40 unique characters: 40^200 overflows a double to Infinity
+    const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN';
+    const value = alphabet.repeat(5);
+    expect(value.length).toBe(200);
+    expect(new Set(value).size).toBe(40);
+
+    const result = calculateStringEntropy(value);
+    expect(Number.isFinite(result)).toBe(true);
+    expect(result).toBeCloseTo(200 * Math.log2(40));
+  });
 });

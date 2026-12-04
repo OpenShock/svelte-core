@@ -8,10 +8,10 @@
   import type { AnyComponent } from '@openshock/svelte-core/types/AnyComponent.js';
   import type { ValidationResult } from '@openshock/svelte-core/types/ValidationResult.js';
   import { useDebounce } from '@openshock/svelte-core/utils/debounce.js';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
   import type { FullAutoFill } from 'svelte/elements';
   import PasswordStrengthMeter from './impl/PasswordStrengthMeter.svelte';
-  import { FieldLabel } from '../ui/field';
+  import { FieldLabel } from '@openshock/svelte-core/components/ui/field/index.js';
 
   interface Props {
     label: string;
@@ -114,6 +114,9 @@
       // If value is empty, set isTyping to false
       showPopup = false;
     }
+  });
+  onDestroy(() => {
+    if (typingTimeout) clearTimeout(typingTimeout);
   });
 </script>
 

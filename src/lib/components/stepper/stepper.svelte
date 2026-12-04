@@ -13,7 +13,6 @@
     ...restProps
   }: StepperRootProps = $props();
 
-  // svelte-ignore state_referenced_locally
   const state = new StepperRootState({
     value: {
       get current() {
@@ -24,8 +23,12 @@
         onValueChange?.(v);
       },
     },
-    orientation,
-    linear,
+    get orientation() {
+      return orientation;
+    },
+    get linear() {
+      return linear;
+    },
   });
 
   setStepperRootContext(state);

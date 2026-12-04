@@ -16,6 +16,8 @@
     portalProps,
     children,
     class: className,
+    onOpenChange,
+    onOpenChangeComplete,
     ...restProps
   }: WithoutChildrenOrChild<DialogPrimitive.RootProps> &
     WithoutChildrenOrChild<CommandPrimitive.RootProps> & {
@@ -28,16 +30,16 @@
     } = $props();
 </script>
 
-<Dialog.Root bind:open {...restProps}>
-  <Dialog.Header class="sr-only">
-    <Dialog.Title>{title}</Dialog.Title>
-    <Dialog.Description>{description}</Dialog.Description>
-  </Dialog.Header>
+<Dialog.Root bind:open {onOpenChange} {onOpenChangeComplete}>
   <Dialog.Content
     class={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
     {showCloseButton}
     {portalProps}
   >
+    <Dialog.Header class="sr-only">
+      <Dialog.Title>{title}</Dialog.Title>
+      <Dialog.Description>{description}</Dialog.Description>
+    </Dialog.Header>
     <Command {...restProps} bind:value bind:ref {children} />
   </Dialog.Content>
 </Dialog.Root>

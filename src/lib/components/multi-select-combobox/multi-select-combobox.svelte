@@ -36,7 +36,9 @@
 </script>
 
 <div class="flex w-full flex-col">
-  <Label for="{id}-combo" class="mb-2 px-1">{label}</Label>
+  {#if label}
+    <Label for="{id}-combo" class="mb-2 px-1">{label}</Label>
+  {/if}
   <Popover.Root bind:open>
     <Popover.Trigger id="{id}-combo" bind:ref={triggerRef}>
       {#snippet child({ props })}
@@ -75,11 +77,9 @@
                 value={option.value}
                 keywords={[option.value, option.label]}
                 onSelect={() => {
-                  if (selected.includes(option.value)) {
-                    selected = selected.filter((v) => v !== option.value);
-                  } else {
-                    selected.push(option.value);
-                  }
+                  selected = selected.includes(option.value)
+                    ? selected.filter((v) => v !== option.value)
+                    : [...selected, option.value];
                 }}
               >
                 <Checkbox checked={selected.includes(option.value)} class="mr-2" />

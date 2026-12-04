@@ -259,6 +259,59 @@ for (const [file, replacements] of Object.entries(I18N_PATCHES)) {
   patch(path.join(UI_DIR, file), [importM, ...replacements]);
 }
 
+// Upstream bug fixes. Only functional defects belong here, not cosmetic ones.
+// Once upstream ships a fix the patch stops matching and fails, so drop it then.
+
+// Command dialog: the sr-only Header/Title/Description sit outside Dialog.Content
+// (so outside the portalled dialog), and restProps is spread onto both Dialog.Root
+// and Command. Move the header into Content; give Root only its own callbacks.
+patch(path.join(UI_DIR, 'command/command-dialog.svelte'), [
+  [
+    /^([ \t]*)\.\.\.restProps,?\n([ \t]*\}: WithoutChildrenOrChild<DialogPrimitive\.RootProps>)/m,
+    '$1onOpenChange,\n$1onOpenChangeComplete,\n$1...restProps\n$2',
+  ],
+  [
+    /<Dialog\.Root bind:open \{\.\.\.restProps\}>/,
+    '<Dialog.Root bind:open {onOpenChange} {onOpenChangeComplete}>',
+  ],
+  [
+    /(\n[ \t]*<Dialog\.Header class="sr-only">[\s\S]*?<\/Dialog\.Header>)(\n[ \t]*<Dialog\.Content\b[\s\S]*?\n[ \t]*>)/,
+    (_, header, content) => content + header.replace(/\n/g, '\n  '),
+  ],
+]);
+
+// Calendar captions: the dropdown layouts format their label from `placeholder`,
+// so with numberOfMonths > 1 every month shows the first month's label.
+for (const file of [
+  'calendar/calendar-caption.svelte',
+  'range-calendar/range-calendar-caption.svelte',
+]) {
+  patch(path.join(UI_DIR, file), [
+    [
+      /\{#if placeholder\}\n[ \t]*\{formatYear\(placeholder\)\}\n[ \t]*\{\/if\}/,
+      '{formatYear(month)}',
+    ],
+    [
+      /\{#if placeholder\}\n[ \t]*\{formatMonth\(placeholder\)\}\n[ \t]*\{\/if\}/,
+      '{formatMonth(month)}',
+    ],
+  ]);
+}
+
+// Chart tooltip: a null series value reaches `item.value.toLocaleString()` and throws.
+patch(path.join(UI_DIR, 'chart/chart-tooltip.svelte'), [
+  [/\{#if item\.value !== undefined\}/, '{#if item.value != null}'],
+]);
+
+// Menubar checkbox item: disabled items don't look disabled (the radio item and
+// dropdown-menu items carry data-disabled:opacity-50).
+patch(path.join(UI_DIR, 'menubar/menubar-checkbox-item.svelte'), [
+  [
+    /data-disabled:pointer-events-none \[&_svg\]/,
+    'data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]',
+  ],
+]);
+
 // Final format and check
 console.log('Final format...');
 format();

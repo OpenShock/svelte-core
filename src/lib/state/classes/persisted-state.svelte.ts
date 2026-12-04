@@ -35,7 +35,7 @@ export class PersistedState<T> {
         : localStorage
       : mockStorage;
 
-    this.#value = $state<T>(this.deserialize(this.#storage.getItem(key)));
+    this.#value = $state<T>(this.#read(this.#storage.getItem(key)));
 
     // Only localStorage fires storage events across tabs; sessionStorage is tab-scoped.
     if (browser && options.storage !== 'session') {
@@ -53,8 +53,17 @@ export class PersistedState<T> {
   #onStorage = (event: StorageEvent) => {
     if (event.storageArea !== this.#storage) return;
     if (event.key !== this.#key) return;
-    this.#update(this.deserialize(event.newValue));
+    this.#update(this.#read(event.newValue));
   };
+
+  /** Deserialize a stored value, falling back to the default if it is corrupt. */
+  #read(raw: string | null): T {
+    try {
+      return this.deserialize(raw);
+    } catch {
+      return this.defaultValue;
+    }
+  }
 
   #update(value: T) {
     this.#value = value;

@@ -23,6 +23,11 @@
     showSeconds?: boolean;
   } = $props();
 
+  const uid = $props.id();
+  const hoursId = `${uid}-hours`;
+  const minutesId = `${uid}-minutes`;
+  const secondsId = `${uid}-seconds`;
+
   let minuteRef = $state<HTMLInputElement | null>(null);
   let hourRef = $state<HTMLInputElement | null>(null);
   let secondRef = $state<HTMLInputElement | null>(null);
@@ -31,11 +36,12 @@
 <div class={cn('flex items-center gap-2', view === 'dotted' && 'gap-1')}>
   <div class="grid gap-1 text-center">
     {#if view === 'labels'}
-      <Label for="hours" class="text-xs">{m.time_hours()}</Label>
+      <Label for={hoursId} class="text-xs">{m.time_hours()}</Label>
     {/if}
 
     <TimePickerInput
       picker="hours"
+      id={hoursId}
       bind:time
       bind:ref={hourRef}
       {setTime}
@@ -49,11 +55,12 @@
 
   <div class="grid gap-1 text-center">
     {#if view === 'labels'}
-      <Label for="minutes" class="text-xs">{m.time_minutes()}</Label>
+      <Label for={minutesId} class="text-xs">{m.time_minutes()}</Label>
     {/if}
 
     <TimePickerInput
       picker="minutes"
+      id={minutesId}
       bind:time
       bind:ref={minuteRef}
       {setTime}
@@ -69,11 +76,12 @@
   {#if showSeconds}
     <div class="grid gap-1 text-center">
       {#if view === 'labels'}
-        <Label for="seconds" class="text-xs">{m.time_seconds()}</Label>
+        <Label for={secondsId} class="text-xs">{m.time_seconds()}</Label>
       {/if}
 
       <TimePickerInput
         picker="seconds"
+        id={secondsId}
         bind:time
         bind:ref={secondRef}
         {setTime}
