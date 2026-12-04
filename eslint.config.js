@@ -1,9 +1,10 @@
 import svelte from 'eslint-plugin-svelte';
+import { defineConfig } from 'eslint/config';
 import ts from 'typescript-eslint';
 
 // Formatting is prettier's job — `svelte.configs.prettier` turns off the rules
 // that would fight it, and `pnpm run lint` runs both tools.
-export default ts.config(
+export default defineConfig(
   { ignores: ['.svelte-kit/', 'dist/', 'build/', 'src/lib/paraglide/'] },
   ...svelte.configs.recommended,
   ...svelte.configs.prettier,
