@@ -6,4 +6,11 @@ minimumReleaseAgeExcludePrune: true
 overrides:
   source-map-js@>=1.0.0 <1.2.2: ^1.2.2
 
+peerDependencyRules:
+  allowedVersions:
+    # Optional peer, used only by runed's useSearchParams, which bits-ui does not call.
+    runed>@sveltejs/kit: '3'
+    # Optional peer; we install TypeScript 7 for svelte-check --tsgo, not for typescript-eslint.
+    '@typescript-eslint/typescript-estree>@typescript/native': '7'
+
 #trustPolicy: no-downgrade
