@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 const { PersistedState } = await import('./persisted-state.svelte');
 
@@ -329,6 +329,57 @@ describe('PersistedState', () => {
 
       a.dispose();
       b.dispose();
+    });
+  });
+
+  describe('unavailable storage', () => {
+    const blocked = () => {
+      throw new DOMException('Access is denied', 'SecurityError');
+    };
+
+    function stubLocalStorage(get: () => Storage | null) {
+      const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!;
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, get });
+      onTestFinished(() => {
+        Object.defineProperty(globalThis, 'localStorage', original);
+      });
+    }
+
+    it.each([
+      ['throws', blocked],
+      ['is null', () => null],
+    ])('keeps the value in memory when localStorage %s', (_, get) => {
+      stubLocalStorage(get);
+
+      const state = new TrackingState<string>('blocked', 'default');
+      expect(state.value).toBe('default');
+      state.value = 'changed';
+      expect(state.value).toBe('changed');
+      state.reset();
+      expect(state.value).toBe('default');
+      expect(state.changes).toEqual(['changed', 'default']);
+      expect(() => state.dispose()).not.toThrow();
+    });
+
+    it('keeps the value in memory when every storage method throws', () => {
+      const methods = { getItem: blocked, setItem: blocked, removeItem: blocked };
+      stubLocalStorage(() => methods as unknown as Storage);
+
+      const state = new PersistedState<string>('throwing', 'default');
+      expect(state.value).toBe('default');
+      state.value = 'changed';
+      expect(state.value).toBe('changed');
+      state.reset();
+      expect(state.value).toBe('default');
+      expect(() => state.dispose()).not.toThrow();
+    });
+
+    it('does not stop the color scheme module from loading', async () => {
+      stubLocalStorage(blocked);
+      vi.resetModules();
+
+      const { colorScheme } = await import('../color-scheme-state.svelte');
+      expect(colorScheme.value).toBe('system');
     });
   });
 });
