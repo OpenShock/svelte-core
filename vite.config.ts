@@ -46,6 +46,16 @@ export default defineConfig({
           exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
         },
       },
+      {
+        extends: './vite.config.ts',
+        // Resolve Svelte to its client build, so `mount` and effects work under jsdom.
+        resolve: { conditions: ['browser', 'module', 'svelte', 'development', 'production'] },
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['src/**/*.{test,spec}.svelte.{js,ts}', 'src/**/*.svelte.{test,spec}.{js,ts}'],
+        },
+      },
     ],
   },
 });
