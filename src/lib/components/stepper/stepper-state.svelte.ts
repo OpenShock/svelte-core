@@ -1,4 +1,5 @@
 import { getContext, setContext } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import type { StepperOrientation, StepperStepState } from './types.js';
 
 const STEPPER_ROOT_KEY = Symbol('stepper-root');
@@ -6,22 +7,47 @@ const STEPPER_ITEM_KEY = Symbol('stepper-item');
 
 // --- Root State ---
 
+/**
+ * Props are read through getters so the state always reflects the latest
+ * component props (pass `{ get orientation() { return orientation; } }`).
+ */
 export interface StepperRootStateProps {
   value: { get current(): number; set current(v: number) };
-  orientation: StepperOrientation;
-  linear: boolean;
+  readonly orientation: StepperOrientation;
+  readonly linear: boolean;
 }
 
 export class StepperRootState {
-  value: { get current(): number; set current(v: number) };
-  orientation: StepperOrientation;
-  linear: boolean;
-  totalSteps = $state(0);
+  #props: StepperRootStateProps;
+  #items = new SvelteSet<StepperItemState>();
 
   constructor(props: StepperRootStateProps) {
-    this.value = props.value;
-    this.orientation = props.orientation;
-    this.linear = props.linear;
+    this.#props = props;
+  }
+
+  get value(): StepperRootStateProps['value'] {
+    return this.#props.value;
+  }
+
+  get orientation(): StepperOrientation {
+    return this.#props.orientation;
+  }
+
+  get linear(): boolean {
+    return this.#props.linear;
+  }
+
+  /** Highest step number among the mounted items. */
+  get totalSteps(): number {
+    let total = 0;
+    for (const item of this.#items) total = Math.max(total, item.step);
+    return total;
+  }
+
+  /** Adds a mounted item. Returns a function that removes it again. */
+  registerItem(item: StepperItemState): () => void {
+    this.#items.add(item);
+    return () => this.#items.delete(item);
   }
 
   get isFirstStep(): boolean {
@@ -29,7 +55,9 @@ export class StepperRootState {
   }
 
   get isLastStep(): boolean {
-    return this.value.current === this.totalSteps;
+    // `>=` covers a current step whose item was removed; no items means not mounted yet.
+    const total = this.totalSteps;
+    return total > 0 && this.value.current >= total;
   }
 
   goToStep(step: number): void {
@@ -52,23 +80,32 @@ export class StepperRootState {
 
 // --- Item State ---
 
+/** Read through getters so the state tracks the latest item props. */
 export interface StepperItemStateProps {
-  step: number;
-  disabled: boolean;
-  completed: boolean;
+  readonly step: number;
+  readonly disabled: boolean;
+  readonly completed: boolean;
 }
 
 export class StepperItemState {
   root: StepperRootState;
-  step: number;
-  disabled: boolean;
-  completed: boolean;
+  #props: StepperItemStateProps;
 
   constructor(root: StepperRootState, props: StepperItemStateProps) {
     this.root = root;
-    this.step = props.step;
-    this.disabled = props.disabled;
-    this.completed = props.completed;
+    this.#props = props;
+  }
+
+  get step(): number {
+    return this.#props.step;
+  }
+
+  get disabled(): boolean {
+    return this.#props.disabled;
+  }
+
+  get completed(): boolean {
+    return this.#props.completed;
   }
 
   get isActive(): boolean {

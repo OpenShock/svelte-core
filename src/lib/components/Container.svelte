@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ChildrenFunc } from '@openshock/svelte-core/types/ChildrenFunc.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
 
   interface Props {
     children: ChildrenFunc;

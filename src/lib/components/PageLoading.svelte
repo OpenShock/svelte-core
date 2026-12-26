@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Spinner } from '@openshock/svelte-core/components/ui/spinner/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
 
   interface Props {
     /** Optional label beside the spinner, e.g. "Loading hub information...". */

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '@openshock/svelte-core/components/ui/button/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
 
   interface Props {
     /** What failed, as a sentence: "Failed to load webhooks." */

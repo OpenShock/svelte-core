@@ -45,9 +45,13 @@
 
   let validationResult = $state<ValidationResult | null>(null);
 
-  const requestHIBP = useDebounce(async (str: string) => {
+  // Bumped on every change, so a lookup for an earlier value cannot overwrite the current result.
+  let lookupGeneration = 0;
+
+  const requestHIBP = useDebounce(async (str: string, generation: number) => {
     try {
       const pwnedCount = await checkPwnedCount(str);
+      if (generation !== lookupGeneration) return;
       if (pwnedCount > 0) {
         validationResult = {
           valid: false,
@@ -61,6 +65,7 @@
         validationResult = { valid: true };
       }
     } catch (error) {
+      if (generation !== lookupGeneration) return;
       onPwnedCheckError?.(error);
       // Don't block submit if the pwned check fails
       validationResult = { valid: true };
@@ -69,7 +74,12 @@
 
   function checkHIBP(str: string) {
     validationResult = { valid: false, message: 'Checking password...' };
-    requestHIBP(str);
+    requestHIBP(str, lookupGeneration);
+  }
+
+  function cancelHIBP() {
+    lookupGeneration++;
+    requestHIBP.cancel();
   }
 
   $effect(() => {
@@ -84,7 +94,11 @@
         validationResult = valres;
       }
     } else if (validate === 'pwned') {
-      checkHIBP(value);
+      if (value) {
+        checkHIBP(value);
+      } else {
+        validationResult = null;
+      }
     } else if (validate === false) {
       // Only if validate is set to false will the password be considered valid
       validationResult = { valid: validate === false };
@@ -92,6 +106,8 @@
       // If validate is a ValidationResult object, use it as the validation result
       validationResult = validate;
     }
+
+    return cancelHIBP;
   });
 
   $effect(() => {
