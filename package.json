@@ -11,7 +11,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"preview": "vite preview",
-		"prepare": "paraglide-js compile --silent && svelte-kit sync || echo ''",
+		"prepare": "paraglide-js compile --silent && (svelte-kit sync || echo '')",
 		"i18n:compile": "paraglide-js compile --silent",
 		"check": "paraglide-js compile --silent && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo --watch",
