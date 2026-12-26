@@ -14,7 +14,9 @@
     cancelLabel?: string;
     /**
      * Return the request's promise. The dialog awaits it, blocks repeat
-     * confirms while it is in flight, and closes itself once it resolves.
+     * confirms and dismissal while it is in flight, and closes itself once it
+     * resolves. If the caller closes the dialog first, the result no longer
+     * affects it.
      * Handle errors inside it; a rejection is only logged.
      */
     onConfirm: () => void | Promise<unknown>;
@@ -33,22 +35,37 @@
   }: Props = $props();
 
   let pending = $state(false);
+  // Identifies the current opening, so a request that outlives it cannot close
+  // or unblock a later one.
+  let generation = 0;
+
+  $effect(() => {
+    if (open) return;
+    generation++;
+    pending = false;
+  });
+
+  function handleOpenChange(next: boolean) {
+    if (!next && pending) return;
+    open = next;
+  }
 
   async function handleConfirm() {
     if (pending) return;
     pending = true;
+    const current = generation;
     try {
       await onConfirm();
-      open = false;
+      if (current === generation) open = false;
     } catch (error) {
       console.error(error);
     } finally {
-      pending = false;
+      if (current === generation) pending = false;
     }
   }
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open={() => open, handleOpenChange}>
   <Dialog.Content>
     <Dialog.Header>
       <Dialog.Title>{title}</Dialog.Title>
