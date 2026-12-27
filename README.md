@@ -18,15 +18,19 @@ It is a plain Svelte component library (built with [`@sveltejs/package`](https:/
 pnpm i -D @openshock/svelte-core@latest
 ```
 
-Peer dependencies (`svelte`, `bits-ui`, `tailwind-variants`, `tailwind-merge`, `clsx`, `@lucide/svelte`, `svelte-sonner`) are expected in the consuming app.
+Peer dependencies (`svelte`, `bits-ui`, `tailwind-variants`, `tailwind-merge`, `clsx`, `@lucide/svelte`) are expected in the consuming app.
 
 A few are optional and only needed if you use the component that pulls them in (
 
 `@internationalized/date` → calendar/date-picker,
 
-`@tanstack/table-core` → data-table,
+`svelte-sonner` → sonner, `CopyInput`, `LightSwitch`, and the `components` and `utils` barrels (use `utils/shadcn.js` for `cn` without it),
 
-`vaul-svelte` → drawer
+`layerchart` → chart,
+
+`vaul-svelte` → drawer,
+
+`temporal-polyfill` → the Temporal helpers, on runtimes without native `Temporal`
 
 ).
 
@@ -44,9 +48,9 @@ Then import components by subpath:
 
 ```svelte
 <script lang="ts">
-  import { Button } from '@openshock/svelte-core/ui/button';
-  import { Toaster } from '@openshock/svelte-core/ui/sonner';
-  import { cn } from '@openshock/svelte-core/utils/shadcn';
+  import { Button } from '@openshock/svelte-core/components/ui/button';
+  import { Toaster } from '@openshock/svelte-core/components/ui/sonner';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
 </script>
 
 <!-- sonner takes its theme as a prop — inject your app's color scheme -->
@@ -138,7 +142,7 @@ pnpm check        # svelte-check
 The shadcn-svelte components are owned here. To pull registry updates and re-apply the
 project customizations, run `pnpm run update-shadcn`. See
 [`src/lib/components/ui/README.md`](src/lib/components/ui/README.md) for the list of
-customizations and [`NOTES.md`](NOTES.md) for maintainer context.
+customizations.
 
 ## Security
 

@@ -1,34 +1,24 @@
-function formatInterval(unit: string, interval: number) {
-  interval = Math.floor(interval);
-  return interval + ' ' + unit + (interval != 1 ? 's' : '');
-}
+import { formatRelativeUnit, formatUnit, type TimeUnit } from './format-unit';
 
-export function durationToString(durationMs: number) {
+function largestUnit(durationMs: number): [TimeUnit, number] {
   const seconds = Math.floor(Math.abs(durationMs) / 1000);
 
-  let interval = seconds / 31536000;
-  if (interval >= 1) return formatInterval('year', interval);
-
-  interval = seconds / 2592000;
-  if (interval >= 1) return formatInterval('month', interval);
-
-  interval = seconds / 86400;
-  if (interval >= 1) return formatInterval('day', interval);
-
-  interval = seconds / 3600;
-  if (interval >= 1) return formatInterval('hour', interval);
-
-  interval = seconds / 60;
-  if (interval >= 1) return formatInterval('minute', interval);
-
-  return formatInterval('second', seconds);
+  if (seconds >= 31536000) return ['year', Math.floor(seconds / 31536000)];
+  if (seconds >= 2592000) return ['month', Math.floor(seconds / 2592000)];
+  if (seconds >= 86400) return ['day', Math.floor(seconds / 86400)];
+  if (seconds >= 3600) return ['hour', Math.floor(seconds / 3600)];
+  if (seconds >= 60) return ['minute', Math.floor(seconds / 60)];
+  return ['second', seconds];
 }
 
-export function elapsedToString(elapsedMs: number) {
-  const isNegative = elapsedMs < 0;
-  const duration = durationToString(elapsedMs);
+/** The duration's largest unit, in the current locale: "2 hours". */
+export function durationToString(durationMs: number) {
+  return formatUnit(...largestUnit(durationMs));
+}
 
-  return isNegative ? duration + ' ago' : 'in ' + duration;
+/** Like `durationToString`, relative to now: "in 2 hours", or "2 hours ago" if negative. */
+export function elapsedToString(elapsedMs: number) {
+  return formatRelativeUnit(...largestUnit(elapsedMs), elapsedMs < 0);
 }
 
 /**

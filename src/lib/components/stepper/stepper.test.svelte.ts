@@ -1,3 +1,4 @@
+import { baseLocale, initCoreI18n } from '@openshock/svelte-core/i18n/index.js';
 import { flushSync, mount, unmount } from 'svelte';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import Harness from './stepper-harness.test.svelte';
@@ -55,5 +56,14 @@ describe('Stepper', () => {
     button('previous').click();
     flushSync();
     expect(props.value).toBe(2);
+  });
+
+  it('labels its buttons in the current locale', () => {
+    initCoreI18n({ getLocale: () => 'de' });
+    onTestFinished(() => initCoreI18n({ getLocale: () => baseLocale }));
+
+    const { button } = setup({ a: 1, b: 2 }, 1);
+    expect(button('previous').textContent?.trim()).toBe('Zurück');
+    expect(button('next').textContent?.trim()).toBe('Weiter');
   });
 });
