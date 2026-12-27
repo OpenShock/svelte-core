@@ -7,13 +7,21 @@ const root = path.resolve(import.meta.dirname, '../..');
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 const exportsMap: Record<string, string | { default: string }> = pkg.exports;
 
+function expandTarget(pattern: string, match: string): string {
+  return pattern.replaceAll('*', () => match);
+}
+
+it('substitutes the literal subpath for every wildcard in an export target', () => {
+  expect(expandTarget('./src/*/test-*.ts', 'a$&b')).toBe('./src/a$&b/test-a$&b.ts');
+});
+
 /** Resolves a specifier of this package through `exports`, the way bundlers do. */
 function resolveOwn(specifier: string): string | null {
   const subpath = '.' + specifier.slice(pkg.name.length);
   const entry = exportsMap[subpath];
   const target =
     entry === undefined
-      ? exportsMap['./*'].toString().replace('*', subpath.slice(2))
+      ? expandTarget(exportsMap['./*'].toString(), subpath.slice(2))
       : typeof entry === 'string'
         ? entry
         : entry.default;
