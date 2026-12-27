@@ -820,7 +820,7 @@
 
 <Demo
   title="PersistedState"
-  description="usePersistedState stores JSON in localStorage (synced across tabs via the storage event) or sessionStorage. Reload the page or open a second tab: the counter survives."
+  description="When localStorage is available, the counter survives reloads and syncs across tabs. If the browser blocks storage or a save or reset fails, the change stays in memory only. Reloading or opening another tab may show the previous value."
 >
   {#if mounted}
     <div class="flex items-center gap-2">

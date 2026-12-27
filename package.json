@@ -144,6 +144,7 @@
 		"clsx": "^2.1.1",
 		"eslint": "^10.16.0",
 		"eslint-plugin-svelte": "^3.24.1",
+		"jsdom": "^31.0.1",
 		"layerchart": "^2.15.0",
 		"prettier": "~3.10.1",
 		"prettier-plugin-organize-imports": "~4.3.0",
