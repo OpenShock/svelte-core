@@ -622,7 +622,7 @@
     </Field.Field>
     <div class="space-y-2 pl-6">
       {#each Object.keys(shockers) as key (key)}
-        {@const k = key as keyof typeof shockers}
+        {const k = $derived(key as keyof typeof shockers)}
         <Field.Field orientation="horizontal">
           <Checkbox id="cb-{k}" bind:checked={shockers[k]} />
           <Field.Label for="cb-{k}" class="capitalize">{k}</Field.Label>
