@@ -3,7 +3,7 @@
   import { Button } from '@openshock/svelte-core/components/ui/button/index.js';
   import * as Dialog from '@openshock/svelte-core/components/ui/dialog/index.js';
   import { Spinner } from '@openshock/svelte-core/components/ui/spinner/index.js';
-  import { onDestroy, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     open: boolean;
@@ -22,8 +22,9 @@
     onConfirm: () => void | Promise<unknown>;
     /**
      * Identifies what is being confirmed, such as the item's id. Changing it
-     * starts a new opening. Needed only when closing and reopening for another
-     * item in the same tick, which `open` alone cannot show.
+     * starts a new opening; clearing it to `null` or `undefined` does not.
+     * Needed only when closing and reopening for another item in the same tick,
+     * which `open` alone cannot show.
      */
     openingKey?: unknown;
     /** Optional extra content between the header and the action row. */
@@ -50,15 +51,23 @@
   const isOpen = $derived(open);
   const key = $derived(openingKey);
 
-  $effect(() => {
-    void isOpen;
-    void key;
+  function startOpening() {
     generation++;
     pending = false;
+  }
+
+  $effect(() => {
+    void isOpen;
+    startOpening();
   });
 
-  // A destroyed dialog must not close an `open` that a replacement now shares.
-  onDestroy(() => generation++);
+  // A delete often clears the item it was for, which must not count as another one.
+  let lastKey: unknown;
+  $effect(() => {
+    if (key == null || key === lastKey) return;
+    lastKey = key;
+    startOpening();
+  });
 
   function handleOpenChange(next: boolean) {
     if (!next && pending) return;

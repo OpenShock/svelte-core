@@ -13,7 +13,7 @@ function setup() {
       new Promise<void>((resolve, reject) => {
         requests.push({ resolve, reject });
       }),
-    openingKey: 'first',
+    openingKey: 'first' as string | undefined,
   });
   const app = mount(ConfirmDeleteDialog, { target: document.body, props });
   let mounted = true;
@@ -98,14 +98,33 @@ describe('ConfirmDeleteDialog', () => {
     expect(props.open).toBe(true);
   });
 
-  it('leaves `open` alone when a request outlives the dialog', async () => {
+  it('still closes `open` when the delete unmounts the dialog', async () => {
     const { props, requests, confirm, destroy, settle } = setup();
     confirm();
     destroy();
 
     requests[0].resolve();
     await settle();
-    expect(props.open).toBe(true);
+    expect(props.open).toBe(false);
+  });
+
+  it('stays pending and then closes when the deleted item is cleared', async () => {
+    const { props, requests, action, confirm, settle } = setup();
+    confirm();
+
+    props.openingKey = undefined;
+    flushSync();
+    expect(action().disabled).toBe(true);
+
+    // Such as an optimistic removal being rolled back.
+    props.openingKey = 'first';
+    flushSync();
+    expect(action().disabled).toBe(true);
+
+    props.openingKey = undefined;
+    requests[0].resolve();
+    await settle();
+    expect(props.open).toBe(false);
   });
 
   it('keeps a reopened dialog open and usable when an earlier request resolves', async () => {
