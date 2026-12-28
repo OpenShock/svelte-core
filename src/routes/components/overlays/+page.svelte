@@ -167,9 +167,10 @@
   }
 
   async function deleteToken() {
+    const name = tokenToDelete;
     await new Promise((r) => setTimeout(r, 1200));
-    tokens = tokens.filter((t) => t !== tokenToDelete);
-    toast.success(`Deleted ${tokenToDelete}`, {
+    tokens = tokens.filter((t) => t !== name);
+    toast.success(`Deleted ${name}`, {
       description: alsoRevokeSessions ? 'Sessions revoked as well.' : undefined,
     });
   }

@@ -20,7 +20,7 @@
 <script lang="ts">
   import { Time } from '@internationalized/date';
   import { Input } from '@openshock/svelte-core/components/ui/input/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import {
     type Period,
     type TimePickerType,
@@ -47,6 +47,8 @@
 
     onkeydown,
     onchange,
+    oninput,
+    oncompositionstart,
 
     ref = $bindable(null),
 
@@ -93,14 +95,39 @@
       setTime?.(time);
     }
 
-    if (isDigit) {
-      const newVal = getTypedValue(calculatedValue, e.key, flag, picker);
-      if (flag) onRightFocus?.();
-      flag = !flag;
+    if (isDigit) typeDigit(e.key);
+  }
 
-      const tempTime = time.copy();
-      time = setDateByType(tempTime, newVal, picker, period);
-      setTime?.(time);
+  function typeDigit(digit: string) {
+    const newVal = getTypedValue(calculatedValue, digit, flag, picker);
+    if (flag) onRightFocus?.();
+    flag = !flag;
+
+    const tempTime = time.copy();
+    time = setDateByType(tempTime, newVal, picker, period);
+    setTime?.(time);
+  }
+
+  // Soft keyboards often report `key` as `Unidentified`, so their digits only show
+  // up here (keydown prevents the input event for the keys it handled). The field's
+  // text always follows `time`: the binding below discards the browser's own edit.
+  let composed = '';
+  function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
+    if (!(e instanceof InputEvent)) return;
+
+    let typed = '';
+    if (e.inputType === 'insertText') {
+      typed = e.data ?? '';
+    } else if (e.inputType === 'insertCompositionText') {
+      // `data` is the whole composition so far; only the newly added part was typed.
+      const data = e.data ?? '';
+      if (data.startsWith(composed)) typed = data.slice(composed.length);
+      else if (!composed.startsWith(data)) typed = data;
+      composed = data;
+    }
+
+    for (const char of typed) {
+      if (char >= '0' && char <= '9') typeDigit(char);
     }
   }
 </script>
@@ -113,7 +140,15 @@
     'w-12 text-center font-mono text-base tabular-nums caret-transparent focus:bg-accent focus:text-accent-foreground [&::-webkit-inner-spin-button]:appearance-none',
     className
   )}
-  value={value || calculatedValue}
+  bind:value={() => value || calculatedValue, () => {}}
+  oninput={(e) => {
+    oninput?.(e);
+    handleInput(e);
+  }}
+  oncompositionstart={(e) => {
+    composed = '';
+    oncompositionstart?.(e);
+  }}
   onchange={(e) => {
     e.preventDefault();
     onchange?.(e);

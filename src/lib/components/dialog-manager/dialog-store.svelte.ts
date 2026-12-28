@@ -27,7 +27,11 @@ export function removeDialog(id: number): void {
 export function createDialog<R>(
   contextFactory: (resolve: (result: R) => void) => DialogContext<R>
 ): Promise<R> {
-  const { promise, resolve } = Promise.withResolvers<R>();
+  // Not Promise.withResolvers: Safari < 17.4 and Chrome/WebView < 119 lack it.
+  let resolve!: (result: R) => void;
+  const promise = new Promise<R>((r) => {
+    resolve = r;
+  });
   const id = ++dialogCount;
   let resolved = false;
 

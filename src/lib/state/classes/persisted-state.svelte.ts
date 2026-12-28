@@ -61,8 +61,9 @@ export class PersistedState<T> {
 
   #onStorage = (event: StorageEvent) => {
     if (event.storageArea !== this.#storage) return;
-    if (event.key !== this.#key) return;
-    this.#update(this.#read(event.newValue));
+    // A null key means the whole area was cleared.
+    if (event.key !== null && event.key !== this.#key) return;
+    this.#update(this.#read(event.key === null ? null : event.newValue));
   };
 
   /** Deserialize a stored value, falling back to the default if it is corrupt. */

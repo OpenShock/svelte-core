@@ -18,13 +18,6 @@
 
   const root = getStepperRootContext();
 
-  // Track total steps
-  $effect(() => {
-    if (step > root.totalSteps) {
-      root.totalSteps = step;
-    }
-  });
-
   const itemState = new StepperItemState(root, {
     get step() {
       return step;
@@ -38,6 +31,8 @@
   });
 
   setStepperItemContext(itemState);
+
+  $effect(() => root.registerItem(itemState));
 </script>
 
 <div

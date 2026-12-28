@@ -1,4 +1,5 @@
 import { getContext, setContext } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import type { StepperOrientation, StepperStepState } from './types.js';
 
 const STEPPER_ROOT_KEY = Symbol('stepper-root');
@@ -18,7 +19,7 @@ export interface StepperRootStateProps {
 
 export class StepperRootState {
   #props: StepperRootStateProps;
-  totalSteps = $state(0);
+  #items = new SvelteSet<StepperItemState>();
 
   constructor(props: StepperRootStateProps) {
     this.#props = props;
@@ -36,12 +37,27 @@ export class StepperRootState {
     return this.#props.linear;
   }
 
+  /** Highest step number among the mounted items. */
+  get totalSteps(): number {
+    let total = 0;
+    for (const item of this.#items) total = Math.max(total, item.step);
+    return total;
+  }
+
+  /** Adds a mounted item. Returns a function that removes it again. */
+  registerItem(item: StepperItemState): () => void {
+    this.#items.add(item);
+    return () => this.#items.delete(item);
+  }
+
   get isFirstStep(): boolean {
     return this.value.current === 1;
   }
 
   get isLastStep(): boolean {
-    return this.value.current === this.totalSteps;
+    // `>=` covers a current step whose item was removed; no items means not mounted yet.
+    const total = this.totalSteps;
+    return total > 0 && this.value.current >= total;
   }
 
   goToStep(step: number): void {

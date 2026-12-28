@@ -13,7 +13,7 @@
   import { buttonVariants } from '@openshock/svelte-core/components/ui/button/index.js';
   import { Calendar } from '@openshock/svelte-core/components/ui/calendar/index.js';
   import * as Popover from '@openshock/svelte-core/components/ui/popover/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import TimePicker from './time-picker.svelte';
 
   let contentRef = $state<HTMLElement | null>(null);
@@ -37,6 +37,8 @@
       hour: 'numeric',
       minute: 'numeric',
       hourCycle: 'h23',
+      // The fields below show the date in its own zone, so the label must too.
+      timeZone: date?.timeZone,
     })
   );
 

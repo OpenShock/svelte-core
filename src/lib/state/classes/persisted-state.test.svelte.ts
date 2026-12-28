@@ -129,6 +129,16 @@ describe('PersistedState', () => {
       state.dispose();
     });
 
+    it('returns to the default when another tab clears storage', () => {
+      const state = new PersistedState<string>('cleared', 'default');
+      state.value = 'changed';
+
+      window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
+
+      expect(state.value).toBe('default');
+      state.dispose();
+    });
+
     it('falls back to the default when a storage event carries invalid JSON', () => {
       const state = new TrackingState<string>('bad-json-event', 'default');
       state.value = 'changed';

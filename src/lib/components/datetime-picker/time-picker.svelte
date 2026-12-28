@@ -2,7 +2,7 @@
   import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import { Time } from '@internationalized/date';
   import { Label } from '@openshock/svelte-core/components/ui/label/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import TimePickerInput from './time-picker-input.svelte';
 
   let {
