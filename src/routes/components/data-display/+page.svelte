@@ -688,7 +688,7 @@
 <Demo
   title="Chart: pie"
   description="Donut and full PieChart; tooltip with hideLabel / hideIndicator and per-key config labels."
-  class="grid gap-4 md:grid-cols-2"
+  class="grid gap-4 lg:grid-cols-2"
 >
   <Chart.Container config={pieConfig} class="mx-auto aspect-square h-64">
     <PieChart

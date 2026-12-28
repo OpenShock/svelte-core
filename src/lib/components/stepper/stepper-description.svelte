@@ -8,13 +8,6 @@
   const item = getStepperItemContext();
 </script>
 
-<p
-  data-state={item.state}
-  class={cn(
-    'text-xs text-muted-foreground max-sm:group-data-[orientation=horizontal]:sr-only',
-    className
-  )}
-  {...restProps}
->
+<p data-state={item.state} class={cn('text-xs text-muted-foreground', className)} {...restProps}>
   {@render children?.()}
 </p>

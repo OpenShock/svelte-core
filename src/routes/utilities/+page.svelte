@@ -594,7 +594,7 @@
 <Demo
   title="Math"
   description="clamp, lerp, invLerp, and getCircleX/getCircleY with the DegToRad/RadToDeg constants."
-  class="grid gap-6 md:grid-cols-2"
+  class="grid gap-6 lg:grid-cols-2"
 >
   <div class="space-y-2 text-sm">
     <Label for="mathval">Value (clamped to 0-100): {mathValue}</Label>

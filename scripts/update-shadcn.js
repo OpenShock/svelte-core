@@ -229,16 +229,17 @@ for (const [file, replacements] of Object.entries(SECURITY_PATCHES)) {
 
 // Phones: rows that do not fit scroll or wrap instead of widening the page.
 const MOBILE_PATCHES = {
+  'sidebar/sidebar-inset.svelte': [['w-full flex-1 flex-col', 'w-full min-w-0 flex-1 flex-col']],
   'tabs/tabs.svelte': [
     [
       "class={cn('group/tabs flex gap-2 data-horizontal:flex-col', className)}",
-      "class={cn('group/tabs flex min-w-0 gap-2 data-horizontal:flex-col', className)}",
+      "class={cn('group/tabs flex gap-2 max-sm:min-w-0 data-horizontal:flex-col', className)}",
     ],
   ],
   'tabs/tabs-list.svelte': [
     [
       "base: 'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none',",
-      "base: 'group/tabs-list no-scrollbar inline-flex w-fit max-w-full items-center justify-center-safe rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-sm:group-data-horizontal/tabs:overflow-x-auto max-sm:group-data-horizontal/tabs:overflow-y-hidden',",
+      "base: 'group/tabs-list relative no-scrollbar inline-flex w-fit items-center justify-center-safe rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-sm:max-w-full max-sm:group-data-horizontal/tabs:overflow-x-auto max-sm:group-data-horizontal/tabs:overflow-y-hidden',",
     ],
   ],
   'tabs/tabs-trigger.svelte': [
@@ -250,7 +251,7 @@ const MOBILE_PATCHES = {
   'toggle-group/toggle-group.svelte': [
     [
       "'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch',",
-      "'group/toggle-group no-scrollbar flex w-fit max-w-full flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] max-sm:overflow-x-auto max-sm:overflow-y-hidden data-vertical:flex-col data-vertical:items-stretch',",
+      "'group/toggle-group relative no-scrollbar flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] max-sm:max-w-full max-sm:data-horizontal:-m-[3px] max-sm:data-horizontal:overflow-x-auto max-sm:data-horizontal:overflow-y-hidden max-sm:data-horizontal:p-[3px] data-vertical:flex-col data-vertical:items-stretch',",
     ],
   ],
   'pagination/pagination-content.svelte': [

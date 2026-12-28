@@ -15,7 +15,7 @@
     'flex items-center gap-2',
     root.orientation === 'vertical'
       ? 'flex-col'
-      : 'no-scrollbar max-w-full max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden',
+      : 'relative max-w-full overflow-x-auto overflow-y-hidden max-sm:no-scrollbar max-sm:gap-1',
     className
   )}
   {...restProps}
