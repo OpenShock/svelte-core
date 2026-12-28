@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import { CircleCheckBig, Copy } from '@lucide/svelte';
   import { cn } from '@openshock/svelte-core/utils/index.js';
   import { useClipboard } from '@openshock/svelte-core/utils/clipboard.svelte.js';
@@ -17,7 +18,7 @@
   const clip = useClipboard();
 </script>
 
-<form
+<div
   class={cn(
     'flex h-10 w-full flex-row rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     className
@@ -31,13 +32,12 @@
     type="text"
     value={displayValue ?? value}
     readonly
-    disabled
   />
   <span>
     <button
       onclick={() => clip.copy(value)}
       class="transition-in-place"
-      title={clip.copied ? 'Copied' : 'Copy to clipboard'}
+      title={clip.copied ? m.clipboard_copied() : m.clipboard_copy()}
       type="button"
     >
       {#if clip.copied}
@@ -51,4 +51,4 @@
       {/if}
     </button>
   </span>
-</form>
+</div>

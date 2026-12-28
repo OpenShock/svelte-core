@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import type { Snippet } from 'svelte';
 
   let {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 const { PersistedState } = await import('./persisted-state.svelte');
 
@@ -109,9 +109,54 @@ describe('PersistedState', () => {
   });
 
   describe('JSON parse error handling', () => {
-    it('throws when stored value is not valid JSON', () => {
+    it('falls back to the default when the stored value is not valid JSON', () => {
       localStorage.setItem('bad-json', 'not-json{');
-      expect(() => new PersistedState('bad-json', 'default')).toThrow();
+      const state = new PersistedState('bad-json', 'default');
+      expect(state.value).toBe('default');
+      state.dispose();
+    });
+
+    it('falls back to the default when a custom deserialize throws', () => {
+      class ThrowingState extends PersistedState<string> {
+        protected override deserialize(raw: string | null): string {
+          if (raw === null) return this.defaultValue;
+          throw new Error('corrupt');
+        }
+      }
+      localStorage.setItem('bad-custom', 'anything');
+      const state = new ThrowingState('bad-custom', 'default');
+      expect(state.value).toBe('default');
+      state.dispose();
+    });
+
+    it('returns to the default when another tab clears storage', () => {
+      const state = new PersistedState<string>('cleared', 'default');
+      state.value = 'changed';
+
+      window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
+
+      expect(state.value).toBe('default');
+      state.dispose();
+    });
+
+    it('falls back to the default when a storage event carries invalid JSON', () => {
+      const state = new TrackingState<string>('bad-json-event', 'default');
+      state.value = 'changed';
+      state.changes = [];
+
+      expect(() =>
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'bad-json-event',
+            newValue: 'not-json{',
+            storageArea: localStorage,
+          })
+        )
+      ).not.toThrow();
+
+      expect(state.value).toBe('default');
+      expect(state.changes).toEqual(['default']);
+      state.dispose();
     });
   });
 
@@ -329,6 +374,57 @@ describe('PersistedState', () => {
 
       a.dispose();
       b.dispose();
+    });
+  });
+
+  describe('unavailable storage', () => {
+    const blocked = () => {
+      throw new DOMException('Access is denied', 'SecurityError');
+    };
+
+    function stubLocalStorage(get: () => Storage | null) {
+      const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!;
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, get });
+      onTestFinished(() => {
+        Object.defineProperty(globalThis, 'localStorage', original);
+      });
+    }
+
+    it.each([
+      ['throws', blocked],
+      ['is null', () => null],
+    ])('keeps the value in memory when localStorage %s', (_, get) => {
+      stubLocalStorage(get);
+
+      const state = new TrackingState<string>('blocked', 'default');
+      expect(state.value).toBe('default');
+      state.value = 'changed';
+      expect(state.value).toBe('changed');
+      state.reset();
+      expect(state.value).toBe('default');
+      expect(state.changes).toEqual(['changed', 'default']);
+      expect(() => state.dispose()).not.toThrow();
+    });
+
+    it('keeps the value in memory when every storage method throws', () => {
+      const methods = { getItem: blocked, setItem: blocked, removeItem: blocked };
+      stubLocalStorage(() => methods as unknown as Storage);
+
+      const state = new PersistedState<string>('throwing', 'default');
+      expect(state.value).toBe('default');
+      state.value = 'changed';
+      expect(state.value).toBe('changed');
+      state.reset();
+      expect(state.value).toBe('default');
+      expect(() => state.dispose()).not.toThrow();
+    });
+
+    it('does not stop the color scheme module from loading', async () => {
+      stubLocalStorage(blocked);
+      vi.resetModules();
+
+      const { colorScheme } = await import('../color-scheme-state.svelte');
+      expect(colorScheme.value).toBe('system');
     });
   });
 });

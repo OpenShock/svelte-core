@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import {
     DateFormatter,
     type DateValue,
@@ -6,46 +7,57 @@
     ZonedDateTime,
     getLocalTimeZone,
     now,
+    toCalendarDate,
   } from '@internationalized/date';
   import { CalendarIcon } from '@lucide/svelte';
   import { buttonVariants } from '@openshock/svelte-core/components/ui/button/index.js';
   import { Calendar } from '@openshock/svelte-core/components/ui/calendar/index.js';
   import * as Popover from '@openshock/svelte-core/components/ui/popover/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import TimePicker from './time-picker.svelte';
 
-  const df = new DateFormatter('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-  });
-
   let contentRef = $state<HTMLElement | null>(null);
-  let dateValue = $state<DateValue>();
 
   let {
     date = $bindable<ZonedDateTime>(),
     setDate,
+    locale = 'en-US',
   }: {
     date?: ZonedDateTime;
     setDate?: (date: DateValue) => void;
+    /** BCP 47 tag used to format the selected date and the calendar. */
+    locale?: string;
   } = $props();
 
-  let time = $state(new Time(date?.hour ?? 0, date?.minute ?? 0));
+  const df = $derived(
+    new DateFormatter(locale, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+      // The fields below show the date in its own zone, so the label must too.
+      timeZone: date?.timeZone,
+    })
+  );
+
+  // Both follow the `date` prop (initially and on external changes). They are
+  // writable deriveds so the child components can update them locally; every user
+  // edit is written back to `date`, which re-derives the same value (no loop).
+  let dateValue = $derived<DateValue | undefined>(date ? toCalendarDate(date) : undefined);
+  let time = $derived(new Time(date?.hour ?? 0, date?.minute ?? 0, date?.second ?? 0));
 
   function onValueChange(_date: DateValue | undefined) {
-    if (!date) {
-      date = now(getLocalTimeZone());
-      time = new Time(date.hour, date.minute, date.second); // set to current time aswell if empty
-    }
+    if (!_date) return;
 
-    date = date?.set({
-      year: _date?.year,
-      month: _date?.month,
-      day: _date?.day,
+    // empty start: fill in the current time as well
+    const base = date ?? now(getLocalTimeZone());
+
+    date = base.set({
+      year: _date.year,
+      month: _date.month,
+      day: _date.day,
     });
 
     setDate?.(date);
@@ -75,13 +87,13 @@
     )}
   >
     <CalendarIcon />
-    {date ? df.format(date.toDate()) : 'Pick a date'}
+    {date ? df.format(date.toDate()) : m.date_pick()}
   </Popover.Trigger>
   <Popover.Content bind:ref={contentRef} class="w-auto p-0">
     <div class="flex border-b p-2">
       <TimePicker bind:time setTime={(time) => time && setTime(time)} />
     </div>
 
-    <Calendar {onValueChange} type="single" bind:value={dateValue} />
+    <Calendar {onValueChange} {locale} type="single" preventDeselect bind:value={dateValue} />
   </Popover.Content>
 </Popover.Root>

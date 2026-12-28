@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import * as Dialog from '@openshock/svelte-core/components/ui/dialog/index.js';
   import { cn, type WithoutChildrenOrChild } from '@openshock/svelte-core/utils/shadcn.js';
   import Command from './command.svelte';
@@ -9,12 +10,14 @@
     open = $bindable(false),
     ref = $bindable(null),
     value = $bindable(''),
-    title = 'Command Palette',
-    description = 'Search for a command to run...',
+    title = m.command_palette_title(),
+    description = m.command_palette_description(),
     showCloseButton = false,
     portalProps,
     children,
     class: className,
+    onOpenChange,
+    onOpenChangeComplete,
     ...restProps
   }: WithoutChildrenOrChild<DialogPrimitive.RootProps> &
     WithoutChildrenOrChild<CommandPrimitive.RootProps> & {
@@ -27,16 +30,16 @@
     } = $props();
 </script>
 
-<Dialog.Root bind:open {...restProps}>
-  <Dialog.Header class="sr-only">
-    <Dialog.Title>{title}</Dialog.Title>
-    <Dialog.Description>{description}</Dialog.Description>
-  </Dialog.Header>
+<Dialog.Root bind:open {onOpenChange} {onOpenChangeComplete}>
   <Dialog.Content
     class={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
     {showCloseButton}
     {portalProps}
   >
+    <Dialog.Header class="sr-only">
+      <Dialog.Title>{title}</Dialog.Title>
+      <Dialog.Description>{description}</Dialog.Description>
+    </Dialog.Header>
     <Command {...restProps} bind:value bind:ref {children} />
   </Dialog.Content>
 </Dialog.Root>

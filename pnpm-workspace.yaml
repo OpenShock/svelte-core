@@ -3,9 +3,9 @@ allowBuilds:
 blockExoticSubdeps: true
 minimumReleaseAge: 4320 # 3 days
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - cookie@0.7.0
 overrides:
-  cookie@<0.7.0: ^0.7.0
+  source-map-js@>=1.0.0 <1.2.2: ^1.2.2
+  # Optional peer, used only by runed's useSearchParams, which bits-ui does not call.
+  'runed>@sveltejs/kit:peer': ^2.21.0 || ^3.0.0
 
 #trustPolicy: no-downgrade

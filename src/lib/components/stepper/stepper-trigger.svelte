@@ -8,15 +8,14 @@
   const root = getStepperRootContext();
   const item = getStepperItemContext();
 
+  let isDisabled = $derived(
+    !!disabled || item.disabled || (root.linear && item.step > root.value.current)
+  );
+
   function handleClick() {
-    if (item.disabled || disabled) return;
-    if (root.linear && item.step > root.value.current) return;
+    if (isDisabled) return;
     root.goToStep(item.step);
   }
-
-  let isDisabled = $derived(
-    disabled || item.disabled || (root.linear && item.step > root.value.current)
-  );
 </script>
 
 <button
@@ -25,7 +24,7 @@
   aria-selected={item.isActive}
   data-state={item.state}
   data-disabled={isDisabled || undefined}
-  {disabled}
+  disabled={isDisabled}
   onclick={handleClick}
   class={cn(
     'inline-flex items-center gap-3 focus-visible:outline-hidden',

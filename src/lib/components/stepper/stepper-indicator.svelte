@@ -30,8 +30,10 @@
       stroke="currentColor"
       stroke-width="2.5"
       stroke-linecap="round"
-      stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg
+      stroke-linejoin="round"
     >
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
   {:else}
     {item.step}
   {/if}

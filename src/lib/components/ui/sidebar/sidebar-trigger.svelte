@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
   import { Button } from '@openshock/svelte-core/components/ui/button/index.js';
   import { cn } from '@openshock/svelte-core/utils/shadcn.js';
@@ -23,7 +24,7 @@
   data-slot="sidebar-trigger"
   variant="ghost"
   size="icon-sm"
-  class={cn('cn-sidebar-trigger', className)}
+  class={cn(className)}
   type="button"
   onclick={(e) => {
     onclick?.(e);
@@ -31,6 +32,6 @@
   }}
   {...restProps}
 >
-  <PanelLeftIcon />
-  <span class="sr-only">Toggle Sidebar</span>
+  <PanelLeftIcon class="cn-rtl-flip" />
+  <span class="sr-only">{m.sidebar_toggle()}</span>
 </Button>

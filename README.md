@@ -18,17 +18,19 @@ It is a plain Svelte component library (built with [`@sveltejs/package`](https:/
 pnpm i -D @openshock/svelte-core@latest
 ```
 
-Peer dependencies (`svelte`, `bits-ui`, `tailwind-variants`, `tailwind-merge`, `clsx`, `@lucide/svelte`, `svelte-sonner`) are expected in the consuming app.
+Peer dependencies (`svelte`, `bits-ui`, `tailwind-variants`, `tailwind-merge`, `clsx`, `@lucide/svelte`) are expected in the consuming app.
 
 A few are optional and only needed if you use the component that pulls them in (
 
 `@internationalized/date` → calendar/date-picker,
 
-`@tanstack/table-core` → data-table,
+`svelte-sonner` → sonner, `CopyInput`, `LightSwitch`, and the `components` and `utils` barrels (use `utils/shadcn.js` for `cn` without it),
+
+`layerchart` → chart,
 
 `vaul-svelte` → drawer,
 
-`formsnap` + `sveltekit-superforms` → form
+`temporal-polyfill` → the Temporal helpers, on runtimes without native `Temporal`
 
 ).
 
@@ -46,15 +48,75 @@ Then import components by subpath:
 
 ```svelte
 <script lang="ts">
-  import { Button } from '@openshock/svelte-core/ui/button';
-  import { Toaster } from '@openshock/svelte-core/ui/sonner';
-  import { cn } from '@openshock/svelte-core/utils/shadcn';
+  import { Button } from '@openshock/svelte-core/components/ui/button';
+  import { Toaster } from '@openshock/svelte-core/components/ui/sonner';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
 </script>
 
 <!-- sonner takes its theme as a prop — inject your app's color scheme -->
 <Toaster theme="system" />
 <Button>Click me</Button>
 ```
+
+### Temporal
+
+The date/time helpers in `utils/temporal` and `utils/temporal-ticker` use the global
+`Temporal` API. `temporal-polyfill` is an optional peer dependency, so if your app uses
+these helpers and its runtime has no native `Temporal`, install the polyfill and load it
+once at startup, before anything that imports them:
+
+```sh
+pnpm i temporal-polyfill
+```
+
+```ts
+// e.g. src/hooks.client.ts / hooks.server.ts, or your app's entry point
+import 'temporal-polyfill/global';
+```
+
+## Localization
+
+The strings this package renders itself (dialog and pagination buttons, screen-reader
+labels, validation messages) live in `messages/{locale}.json` and are compiled with
+[Paraglide JS](https://paraglidejs.com) into `src/lib/paraglide/` by `pnpm install`
+(the `prepare` script) and `pnpm run check`. The compiled runtime uses only the
+`baseLocale` strategy: this package never detects the locale on its own.
+
+**Apps with Paraglide** hand over their own runtime once per environment, before any
+component renders. Locales this package has no catalog for fall back to English.
+
+```ts
+// hooks.server.ts and hooks.client.ts
+import { getLocale, setLocale } from '$lib/paraglide/runtime.js';
+import { initCoreI18n } from '@openshock/svelte-core/i18n';
+
+initCoreI18n({ getLocale, setLocale });
+```
+
+To recompile this package's messages as part of your dev server and build, add a second
+plugin instance pointing at this package's project. Pass `outdir` explicitly: the plugin
+resolves the config file's relative `outdir` against _your_ Vite root, so without it the
+output would land in, and overwrite, your own `src/lib/paraglide`.
+
+```ts
+paraglideVitePlugin({
+  project: './packages/svelte-core/project.inlang',
+  outdir: './packages/svelte-core/src/lib/paraglide',
+});
+```
+
+**Apps without i18n** (the firmware captive portal) change nothing and get English. The
+other locales ride along in the bundle, but only for the messages the app's components
+actually use: a few hundred bytes gzipped for the portal's current handful.
+
+Validators in `inputvalidation/` return a `ValidationIssue` (a `code` plus that code's
+inputs, see `types/ValidationResult.ts`) instead of text. `getValidationMessage()` resolves
+it in the current locale; `TextInput` does that for you. Apps pass their own already
+localized text as `message` instead.
+
+Adding a string: put the key in `messages/en.json`, run `pnpm run i18n:compile`, then use
+`m.key()` from `@openshock/svelte-core/paraglide/messages.js`. Keep the locale list in
+`project.inlang/settings.json` in sync with the cloud frontend.
 
 ## Develop
 
@@ -80,4 +142,12 @@ pnpm check        # svelte-check
 The shadcn-svelte components are owned here. To pull registry updates and re-apply the
 project customizations, run `pnpm run update-shadcn`. See
 [`src/lib/components/ui/README.md`](src/lib/components/ui/README.md) for the list of
-customizations and [`NOTES.md`](NOTES.md) for maintainer context.
+customizations.
+
+## Security
+
+Found a security vulnerability? **Please do not open a public issue.** Report it privately as described in the [OpenShock security policy](https://github.com/OpenShock/.github/blob/master/SECURITY.md).
+
+## Sponsor
+
+You can support the OpenShock dev team here: [Sponsor OpenShock](https://github.com/sponsors/OpenShock)

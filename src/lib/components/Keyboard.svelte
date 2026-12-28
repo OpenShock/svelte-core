@@ -1,15 +1,21 @@
 <script lang="ts">
   import type { ChildrenFunc } from '@openshock/svelte-core/types/ChildrenFunc.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
+  import type { HTMLAttributes } from 'svelte/elements';
 
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
     children?: ChildrenFunc;
   }
 
-  let { children }: Props = $props();
+  let { children, class: className, ...restProps }: Props = $props();
 </script>
 
 <kbd
-  class="inline-flex min-h-[30px] items-center justify-center rounded-md border border-gray-200 bg-white px-1.5 py-1 font-mono text-sm text-gray-800 shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08)] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:shadow-[0px_2px_0px_0px_rgba(255,255,255,0.1)]"
+  class={cn(
+    'inline-flex min-h-[30px] items-center justify-center rounded-md border border-border bg-muted px-1.5 py-1 font-mono text-sm text-foreground shadow-[0px_2px_0px_0px_var(--border)]',
+    className
+  )}
+  {...restProps}
 >
   {@render children?.()}
 </kbd>

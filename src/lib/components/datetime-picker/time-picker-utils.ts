@@ -143,6 +143,30 @@ export function getDateByType(time: Time, type: TimePickerType) {
   }
 }
 
+function clampByType(value: number, type: TimePickerType) {
+  switch (type) {
+    case '12hours':
+      return Math.min(Math.max(value, 1), 12);
+    case 'hours':
+      return Math.min(Math.max(value, 0), 23);
+    default:
+      return Math.min(Math.max(value, 0), 59);
+  }
+}
+
+/**
+ * computes the two-digit value after typing `key` into a field showing `current`.
+ * the first keystroke replaces the tens digit, the second (`append`) the ones digit;
+ * the result is clamped to the valid range for `type`.
+ */
+export function getTypedValue(current: string, key: string, append: boolean, type: TimePickerType) {
+  const cur = current.padStart(2, '0');
+  const raw = append ? cur[0] + key : key + cur[1];
+  const num = Number.parseInt(raw, 10);
+  if (isNaN(num)) return cur;
+  return String(clampByType(num, type)).padStart(2, '0');
+}
+
 export function getArrowByType(value: string, step: number, type: TimePickerType) {
   switch (type) {
     case 'minutes':

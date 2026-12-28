@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '@openshock/svelte-core/paraglide/messages.js';
   import { Eye, EyeOff } from '@lucide/svelte';
   import { checkPwnedCount } from '@openshock/svelte-core/api/pwnedPasswords.js';
   import TextInput from '@openshock/svelte-core/components/input/TextInput.svelte';
@@ -7,10 +8,10 @@
   import type { AnyComponent } from '@openshock/svelte-core/types/AnyComponent.js';
   import type { ValidationResult } from '@openshock/svelte-core/types/ValidationResult.js';
   import { useDebounce } from '@openshock/svelte-core/utils/debounce.js';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
   import type { FullAutoFill } from 'svelte/elements';
   import PasswordStrengthMeter from './impl/PasswordStrengthMeter.svelte';
-  import { FieldLabel } from '../ui/field';
+  import { FieldLabel } from '@openshock/svelte-core/components/ui/field/index.js';
 
   interface Props {
     label: string;
@@ -34,7 +35,6 @@
     autocomplete = 'current-password',
     value = $bindable(),
     valueShown = $bindable(false),
-    // eslint-disable-next-line no-useless-assignment -- $bindable fallback, not a dead assignment
     valid = $bindable(false),
     validate = false,
     showStrengthMeter = false,
@@ -45,15 +45,20 @@
 
   let validationResult = $state<ValidationResult | null>(null);
 
-  const requestHIBP = useDebounce(async (str: string) => {
+  // Bumped on every change, so a lookup for an earlier value cannot overwrite the current result.
+  let lookupGeneration = 0;
+
+  const requestHIBP = useDebounce(async (str: string, generation: number) => {
     try {
       const pwnedCount = await checkPwnedCount(str);
+      if (generation !== lookupGeneration) return;
       if (pwnedCount > 0) {
         validationResult = {
           valid: false,
-          message: `Password detected in ${pwnedCount} data ${pwnedCount == 1 ? 'breach' : 'breaches'}`,
+          code: 'password_pwned',
+          count: pwnedCount,
           link: {
-            text: "What's this?",
+            text: m.password_pwned_whats_this(),
             href: 'https://haveibeenpwned.com/Passwords',
           },
         };
@@ -61,6 +66,7 @@
         validationResult = { valid: true };
       }
     } catch (error) {
+      if (generation !== lookupGeneration) return;
       onPwnedCheckError?.(error);
       // Don't block submit if the pwned check fails
       validationResult = { valid: true };
@@ -68,8 +74,13 @@
   }, 500);
 
   function checkHIBP(str: string) {
-    validationResult = { valid: false, message: 'Checking password...' };
-    requestHIBP(str);
+    validationResult = { valid: false, code: 'password_checking' };
+    requestHIBP(str, lookupGeneration);
+  }
+
+  function cancelHIBP() {
+    lookupGeneration++;
+    requestHIBP.cancel();
   }
 
   $effect(() => {
@@ -84,7 +95,11 @@
         validationResult = valres;
       }
     } else if (validate === 'pwned') {
-      checkHIBP(value);
+      if (value) {
+        checkHIBP(value);
+      } else {
+        validationResult = null;
+      }
     } else if (validate === false) {
       // Only if validate is set to false will the password be considered valid
       validationResult = { valid: validate === false };
@@ -92,6 +107,8 @@
       // If validate is a ValidationResult object, use it as the validation result
       validationResult = validate;
     }
+
+    return cancelHIBP;
   });
 
   $effect(() => {
@@ -114,6 +131,9 @@
       showPopup = false;
     }
   });
+  onDestroy(() => {
+    if (typingTimeout) clearTimeout(typingTimeout);
+  });
 </script>
 
 {#snippet popup()}
@@ -135,7 +155,7 @@
       <FieldLabel for={id}>{label}</FieldLabel>
       {#if forgotHref}
         <a href={forgotHref} class="ms-auto text-sm underline-offset-4 hover:underline">
-          Forgot your password?
+          {m.password_forgot()}
         </a>
       {/if}
     </div>
@@ -147,7 +167,7 @@
       onclick={() => (valueShown = !valueShown)}
       variant="ghost"
       size="icon"
-      title={valueShown ? 'Hide password' : 'Show password'}
+      title={valueShown ? m.password_hide() : m.password_show()}
       aria-pressed={valueShown}
     >
       {#if valueShown}

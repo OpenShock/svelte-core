@@ -20,12 +20,13 @@
 <script lang="ts">
   import { Time } from '@internationalized/date';
   import { Input } from '@openshock/svelte-core/components/ui/input/index.js';
-  import { cn } from '@openshock/svelte-core/utils/index.js';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
   import {
     type Period,
     type TimePickerType,
     getArrowByType,
     getDateByType,
+    getTypedValue,
     setDateByType,
   } from './time-picker-utils';
 
@@ -46,11 +47,15 @@
 
     onkeydown,
     onchange,
+    oninput,
+    oncompositionstart,
 
     ref = $bindable(null),
 
     ...restProps
   }: TimePickerInputProps = $props();
+
+  const uid = $props.id();
 
   let flag = $state<boolean>(false);
 
@@ -65,21 +70,6 @@
       return () => clearTimeout(timer);
     }
   });
-
-  function calculateNewValue(key: string) {
-    const cur = calculatedValue.padStart(2, '0');
-    const raw = flag ? cur[0] + key : key + cur[1];
-    let num = Number.parseInt(raw, 10);
-
-    num =
-      picker === '12hours'
-        ? Math.min(Math.max(num, 1), 12)
-        : picker === 'hours'
-          ? Math.min(Math.max(num, 0), 23)
-          : Math.min(Math.max(num, 0), 60);
-
-    return String(num).padStart(2, '0');
-  }
 
   function handleKeyDown(e: KeyboardEvent) {
     if (e.key === 'Tab') return;
@@ -105,27 +95,60 @@
       setTime?.(time);
     }
 
-    if (isDigit) {
-      const newVal = calculateNewValue(e.key);
-      if (flag) onRightFocus?.();
-      flag = !flag;
+    if (isDigit) typeDigit(e.key);
+  }
 
-      const tempTime = time.copy();
-      time = setDateByType(tempTime, newVal, picker, period);
-      setTime?.(time);
+  function typeDigit(digit: string) {
+    const newVal = getTypedValue(calculatedValue, digit, flag, picker);
+    if (flag) onRightFocus?.();
+    flag = !flag;
+
+    const tempTime = time.copy();
+    time = setDateByType(tempTime, newVal, picker, period);
+    setTime?.(time);
+  }
+
+  // Soft keyboards often report `key` as `Unidentified`, so their digits only show
+  // up here (keydown prevents the input event for the keys it handled). The field's
+  // text always follows `time`: the binding below discards the browser's own edit.
+  let composed = '';
+  function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
+    if (!(e instanceof InputEvent)) return;
+
+    let typed = '';
+    if (e.inputType === 'insertText') {
+      typed = e.data ?? '';
+    } else if (e.inputType === 'insertCompositionText') {
+      // `data` is the whole composition so far; only the newly added part was typed.
+      const data = e.data ?? '';
+      if (data.startsWith(composed)) typed = data.slice(composed.length);
+      else if (!composed.startsWith(data)) typed = data;
+      composed = data;
+    }
+
+    for (const char of typed) {
+      if (char >= '0' && char <= '9') typeDigit(char);
     }
   }
 </script>
 
 <Input
   bind:ref
-  id={id || picker}
+  id={id ?? `${uid}-${picker}`}
   name={name || picker}
   class={cn(
     'w-12 text-center font-mono text-base tabular-nums caret-transparent focus:bg-accent focus:text-accent-foreground [&::-webkit-inner-spin-button]:appearance-none',
     className
   )}
-  value={value || calculatedValue}
+  bind:value={() => value || calculatedValue, () => {}}
+  oninput={(e) => {
+    oninput?.(e);
+    handleInput(e);
+  }}
+  oncompositionstart={(e) => {
+    composed = '';
+    oncompositionstart?.(e);
+  }}
   onchange={(e) => {
     e.preventDefault();
     onchange?.(e);

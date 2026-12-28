@@ -18,17 +18,21 @@
 
   const root = getStepperRootContext();
 
-  // Track total steps
-  $effect(() => {
-    if (step > root.totalSteps) {
-      root.totalSteps = step;
-    }
+  const itemState = new StepperItemState(root, {
+    get step() {
+      return step;
+    },
+    get disabled() {
+      return disabled;
+    },
+    get completed() {
+      return completed;
+    },
   });
 
-  // svelte-ignore state_referenced_locally
-  const itemState = new StepperItemState(root, { step, disabled, completed });
-
   setStepperItemContext(itemState);
+
+  $effect(() => root.registerItem(itemState));
 </script>
 
 <div
