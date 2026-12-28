@@ -645,7 +645,7 @@
   </div>
 </Demo>
 
-<Demo title="randStr" description="Alphanumeric random strings (Math.random, not for secrets).">
+<Demo title="randStr" description="Alphanumeric random strings (crypto.getRandomValues).">
   <div class="grid gap-1">
     <Label for="randlen">Length</Label>
     <Input id="randlen" type="number" min={1} max={64} bind:value={randLength} class="w-24" />
