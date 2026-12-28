@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -26,9 +26,8 @@ const REGEN_PATHS = [UI_DIR, path.join(HOOKS_DIR, 'is-mobile.svelte.ts')];
 // wants a clean slate anyway — its "review the git diff" workflow cannot tell
 // generated output from edits that were already there.
 function assertRegenPathsClean() {
-  const dirty = execSync(`git status --porcelain -- ${REGEN_PATHS.join(' ')}`, {
+  const dirty = execFileSync('git', ['status', '--porcelain', '--', ...REGEN_PATHS], {
     encoding: 'utf-8',
-    shell: true,
   }).trim();
 
   if (dirty) {
@@ -43,12 +42,13 @@ function assertRegenPathsClean() {
 // whatever a partial CLI run left behind. Both are scoped to REGEN_PATHS, which
 // assertRegenPathsClean() verified held nothing but committed content.
 function restoreRegenPaths() {
-  const paths = REGEN_PATHS.join(' ');
   try {
-    run(`git checkout -- ${paths}`);
-    run(`git clean -fdq -- ${paths}`);
+    execFileSync('git', ['checkout', '--', ...REGEN_PATHS], { stdio: 'inherit' });
+    execFileSync('git', ['clean', '-fdq', '--', ...REGEN_PATHS], { stdio: 'inherit' });
   } catch {
-    console.error(`Restore failed. Recover manually with: git checkout -- ${paths}`);
+    console.error(
+      `Restore failed. Recover manually with: git checkout -- ${REGEN_PATHS.join(' ')}`
+    );
   }
 }
 
@@ -62,6 +62,13 @@ const components = fs
 
 if (components.length === 0) {
   console.error('No shadcn components found to update.');
+  process.exit(1);
+}
+
+// The names go into a shell command below.
+const unsafe = components.filter((name) => !/^[a-z0-9-]+$/.test(name));
+if (unsafe.length > 0) {
+  console.error(`Unexpected directory names in ${UI_DIR}: ${unsafe.join(', ')}`);
   process.exit(1);
 }
 
@@ -185,6 +192,40 @@ patch(path.join(UI_DIR, 'toggle-group/toggle-group.svelte'), [
 patch(path.join(UI_DIR, 'chart/chart-tooltip.svelte'), [
   [/[ \t]*\/\/[ \t]*eslint-disable-next-line @typescript-eslint\/no-explicit-any\n/g, ''],
 ]);
+
+// Security fixes for code scanning alerts in the registry's components: keep
+// data out of raw CSS, and scope the sidebar cookie.
+const SECURITY_PATCHES = {
+  'chart/chart-style.svelte': [
+    [
+      '  const themeContents = $derived.by(() => {\n    if (!colorConfig || !colorConfig.length) return;\n',
+      () =>
+        '  // The result is raw CSS and ids, keys and colors may come from data, so\n  // anything that could end a declaration or rule is left out.\n  const SAFE_NAME = /^[\\p{L}\\p{N}_-]+$/u;\n  const UNSAFE_VALUE = /[;{}<>]|\\/\\*/;\n\n  const themeContents = $derived.by(() => {\n    if (!colorConfig || !colorConfig.length || !SAFE_NAME.test(id)) return;\n',
+    ],
+    [
+      '        return color ? `\\t--color-${key}: ${color};` : null;',
+      () =>
+        '        const safe = color && SAFE_NAME.test(key) && !UNSAFE_VALUE.test(color);\n        return safe ? `\\t--color-${key}: ${color};` : null;',
+    ],
+  ],
+  'chart/chart-tooltip.svelte': [
+    [
+      '                style="--color-bg: {indicatorColor}; --color-border: {indicatorColor};"\n',
+      () =>
+        '                style:--color-bg={indicatorColor}\n                style:--color-border={indicatorColor}\n',
+    ],
+  ],
+  'sidebar/sidebar-provider.svelte': [
+    [
+      '      document.cookie = `${SIDEBAR_COOKIE_NAME}=${open}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;',
+      () =>
+        "      const secure = location.protocol === 'https:' ? '; Secure' : '';\n      document.cookie = `${SIDEBAR_COOKIE_NAME}=${open}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;",
+    ],
+  ],
+};
+for (const [file, replacements] of Object.entries(SECURITY_PATCHES)) {
+  patch(path.join(UI_DIR, file), replacements);
+}
 
 // i18n: the registry hardcodes English in a handful of places (sr-only labels,
 // aria-labels, pagination text, default titles). Route each through this

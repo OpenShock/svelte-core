@@ -7,8 +7,13 @@
     config ? Object.entries(config).filter(([, config]) => config.theme || config.color) : null
   );
 
+  // The result is raw CSS and ids, keys and colors may come from data, so
+  // anything that could end a declaration or rule is left out.
+  const SAFE_NAME = /^[\p{L}\p{N}_-]+$/u;
+  const UNSAFE_VALUE = /[;{}<>]|\/\*/;
+
   const themeContents = $derived.by(() => {
-    if (!colorConfig || !colorConfig.length) return;
+    if (!colorConfig || !colorConfig.length || !SAFE_NAME.test(id)) return;
 
     const themeContents = [];
     for (const [_theme, prefix] of Object.entries(THEMES)) {
@@ -16,7 +21,8 @@
       const color = colorConfig.map(([key, itemConfig]) => {
         const theme = _theme as keyof typeof itemConfig.theme;
         const color = itemConfig.theme?.[theme] || itemConfig.color;
-        return color ? `\t--color-${key}: ${color};` : null;
+        const safe = color && SAFE_NAME.test(key) && !UNSAFE_VALUE.test(color);
+        return safe ? `\t--color-${key}: ${color};` : null;
       });
 
       content += color.join('\n') + '\n}';

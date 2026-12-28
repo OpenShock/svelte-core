@@ -8,6 +8,7 @@
   } from '@openshock/svelte-core/types/ValidationResult.js';
   import { getValidationMessage } from '@openshock/svelte-core/inputvalidation/validationMessage.js';
   import { cn } from '@openshock/svelte-core/utils/shadcn.js';
+  import { isSafeHref } from '@openshock/svelte-core/utils/url.js';
   import type { Snippet } from 'svelte';
   import type { ClipboardEventHandler, FocusEventHandler, FullAutoFill } from 'svelte/elements';
   import { Field, FieldLabel } from '@openshock/svelte-core/components/ui/field/index.js';
@@ -118,7 +119,7 @@
       aria-live="polite"
     >
       {validationMessage}
-      {#if validationResult.link}
+      {#if validationResult.link && isSafeHref(validationResult.link.href)}
         <!-- This must not be resolved, it in some cases points to external websites (HaveIBeenPwned) -->
         <a
           href={validationResult.link.href}

@@ -142,7 +142,8 @@
               <itemConfig.icon />
             {:else if !hideIndicator}
               <div
-                style="--color-bg: {indicatorColor}; --color-border: {indicatorColor};"
+                style:--color-bg={indicatorColor}
+                style:--color-border={indicatorColor}
                 class={cn('shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)', {
                   'h-2.5 w-2.5': indicator === 'dot',
                   'h-full w-1': indicator === 'line',
