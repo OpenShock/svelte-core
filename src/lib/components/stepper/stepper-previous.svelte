@@ -35,6 +35,6 @@
   {#if children}
     {@render children()}
   {:else}
-    {m.common_previous()}
+    {m.common_back()}
   {/if}
 </button>

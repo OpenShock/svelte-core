@@ -3,7 +3,7 @@
   import { Button } from '@openshock/svelte-core/components/ui/button/index.js';
   import * as Dialog from '@openshock/svelte-core/components/ui/dialog/index.js';
   import { Spinner } from '@openshock/svelte-core/components/ui/spinner/index.js';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, type Snippet } from 'svelte';
 
   interface Props {
     open: boolean;
@@ -20,6 +20,12 @@
      * Handle errors inside it; a rejection is only logged.
      */
     onConfirm: () => void | Promise<unknown>;
+    /**
+     * Identifies what is being confirmed, such as the item's id. Changing it
+     * starts a new opening. Needed only when closing and reopening for another
+     * item in the same tick, which `open` alone cannot show.
+     */
+    openingKey?: unknown;
     /** Optional extra content between the header and the action row. */
     children?: Snippet;
   }
@@ -31,6 +37,7 @@
     actionLabel = m.common_delete(),
     cancelLabel = m.common_cancel(),
     onConfirm,
+    openingKey,
     children,
   }: Props = $props();
 
@@ -39,11 +46,19 @@
   // or unblock a later one.
   let generation = 0;
 
+  // Memoized, so the effect below only reruns when one of them actually changes.
+  const isOpen = $derived(open);
+  const key = $derived(openingKey);
+
   $effect(() => {
-    if (open) return;
+    void isOpen;
+    void key;
     generation++;
     pending = false;
   });
+
+  // A destroyed dialog must not close an `open` that a replacement now shares.
+  onDestroy(() => generation++);
 
   function handleOpenChange(next: boolean) {
     if (!next && pending) return;
@@ -66,7 +81,7 @@
 </script>
 
 <Dialog.Root bind:open={() => open, handleOpenChange}>
-  <Dialog.Content>
+  <Dialog.Content showCloseButton={!pending}>
     <Dialog.Header>
       <Dialog.Title>{title}</Dialog.Title>
       <Dialog.Description>{@render description()}</Dialog.Description>

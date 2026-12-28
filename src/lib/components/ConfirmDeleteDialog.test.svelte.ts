@@ -13,9 +13,17 @@ function setup() {
       new Promise<void>((resolve, reject) => {
         requests.push({ resolve, reject });
       }),
+    openingKey: 'first',
   });
   const app = mount(ConfirmDeleteDialog, { target: document.body, props });
-  onTestFinished(() => unmount(app));
+  let mounted = true;
+  const destroy = () => {
+    if (!mounted) return;
+    mounted = false;
+    unmount(app);
+    flushSync();
+  };
+  onTestFinished(destroy);
   flushSync();
 
   const action = () =>
@@ -25,6 +33,7 @@ function setup() {
     props,
     requests,
     action,
+    destroy,
     confirm() {
       action().click();
       flushSync();
@@ -63,6 +72,40 @@ describe('ConfirmDeleteDialog', () => {
     requests[0].resolve();
     await settle();
     expect(props.open).toBe(false);
+  });
+
+  it('hides the close button while pending', () => {
+    const { confirm } = setup();
+    const closeButton = () => document.querySelector('[data-slot="dialog-close"]');
+    expect(closeButton()).not.toBeNull();
+
+    confirm();
+    expect(closeButton()).toBeNull();
+  });
+
+  it('starts a new opening when the key changes in the same tick', async () => {
+    const { props, requests, action, confirm, settle } = setup();
+    confirm();
+
+    props.open = false;
+    props.openingKey = 'second';
+    props.open = true;
+    flushSync();
+    expect(action().disabled).toBe(false);
+
+    requests[0].resolve();
+    await settle();
+    expect(props.open).toBe(true);
+  });
+
+  it('leaves `open` alone when a request outlives the dialog', async () => {
+    const { props, requests, confirm, destroy, settle } = setup();
+    confirm();
+    destroy();
+
+    requests[0].resolve();
+    await settle();
+    expect(props.open).toBe(true);
   });
 
   it('keeps a reopened dialog open and usable when an earlier request resolves', async () => {

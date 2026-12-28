@@ -37,6 +37,10 @@ describe('Stepper', () => {
     flushSync();
     expect(props.value).toBe(2);
     expect(button('test').getAttribute('aria-selected')).toBe('true');
+
+    button('done').click();
+    flushSync();
+    expect(button('next').disabled).toBe(true);
   });
 
   it('disables Next on the new last step after the last item is removed', () => {
@@ -56,6 +60,12 @@ describe('Stepper', () => {
     button('previous').click();
     flushSync();
     expect(props.value).toBe(2);
+  });
+
+  it('labels its buttons in English by default', () => {
+    const { button } = setup({ a: 1, b: 2 }, 1);
+    expect(button('previous').textContent?.trim()).toBe('Back');
+    expect(button('next').textContent?.trim()).toBe('Next');
   });
 
   it('labels its buttons in the current locale', () => {
