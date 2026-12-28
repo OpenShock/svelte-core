@@ -37,7 +37,7 @@
 <div
   data-orientation={orientation}
   data-linear={linear}
-  class={cn('flex flex-col gap-6', className)}
+  class={cn('flex min-w-0 flex-col gap-6', className)}
   {...restProps}
 >
   {@render children?.()}

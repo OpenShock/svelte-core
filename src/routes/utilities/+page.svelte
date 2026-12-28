@@ -426,7 +426,9 @@
         {/each}
       </div>
     </div>
-    <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+    <dl
+      class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm wrap-anywhere"
+    >
       <dt class="text-muted-foreground">isEmailAddress</dt>
       <dd>{@render bool(isEmailAddress(email))}</dd>
       <dt class="text-muted-foreground">validateEmail</dt>
@@ -474,7 +476,9 @@
         </div>
         <Progress value={strength.percent} />
       </div>
-      <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+      <dl
+        class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 wrap-anywhere"
+      >
         <dt class="text-muted-foreground">calculateStringEntropy</dt>
         <dd>{entropy.toFixed(1)} bits</dd>
         <dt class="text-muted-foreground">validatePassword</dt>
@@ -545,7 +549,9 @@
   class="flex-col items-stretch"
 >
   <Input bind:value={hashText} class="max-w-md" />
-  <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm break-all">
+  <dl
+    class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm wrap-anywhere"
+  >
     <dt class="text-muted-foreground">EncodeString</dt>
     <dd class="font-mono text-xs">{bytes.length} bytes: [{Array.from(bytes).join(', ')}]</dd>
     <dt class="text-muted-foreground">md5</dt>
@@ -600,7 +606,7 @@
       bind:value={mathValue}
       class="w-full accent-primary"
     />
-    <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+    <dl class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 wrap-anywhere">
       <dt class="text-muted-foreground">clamp(v, 0, 100)</dt>
       <dd>{clamped}</dd>
       <dt class="text-muted-foreground">invLerp(0, 100, clamped)</dt>
@@ -707,7 +713,9 @@
   description="durationBetween, formatDuration and formatElapsed work on Temporal values. createNowTicker(1000) re-reads the clock every second only while something renders clock.current."
   class="grid gap-6 md:grid-cols-2"
 >
-  <dl class="grid grid-cols-[max-content_1fr] content-start gap-x-4 gap-y-1 text-sm">
+  <dl
+    class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] content-start gap-x-4 gap-y-1 text-sm wrap-anywhere"
+  >
     <dt class="text-muted-foreground">clock.current</dt>
     <dd class="font-mono text-xs">{clock.current.toString({ smallestUnit: 'second' })}</dd>
     <dt class="text-muted-foreground">page opened</dt>
@@ -783,7 +791,7 @@
     <Copy />
     Custom message
   </Button>
-  <div class="flex items-center gap-2">
+  <div class="flex flex-wrap items-center gap-2">
     <Code>{hubToken}</Code>
     <Button
       size="icon-sm"
@@ -865,7 +873,9 @@
         <ToggleGroup.Item value={scheme}>{scheme}</ToggleGroup.Item>
       {/each}
     </ToggleGroup.Root>
-    <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+    <dl
+      class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm wrap-anywhere"
+    >
       <dt class="text-muted-foreground">colorScheme.value</dt>
       <dd><Code>{colorScheme.value}</Code></dd>
       <dt class="text-muted-foreground">getDarkReaderState()</dt>

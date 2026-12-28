@@ -11,7 +11,13 @@
 <div
   role="tablist"
   aria-orientation={root.orientation}
-  class={cn('flex items-center gap-2', root.orientation === 'vertical' && 'flex-col', className)}
+  class={cn(
+    'flex items-center gap-2',
+    root.orientation === 'vertical'
+      ? 'flex-col'
+      : 'no-scrollbar max-w-full max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden',
+    className
+  )}
   {...restProps}
 >
   {@render children?.()}

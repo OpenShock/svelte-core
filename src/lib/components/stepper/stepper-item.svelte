@@ -42,7 +42,7 @@
   data-orientation={root.orientation}
   class={cn(
     'group flex items-center gap-2',
-    root.orientation === 'vertical' && 'flex-col',
+    root.orientation === 'vertical' ? 'flex-col' : 'max-sm:gap-1',
     className
   )}
   {...restProps}

@@ -227,6 +227,43 @@ for (const [file, replacements] of Object.entries(SECURITY_PATCHES)) {
   patch(path.join(UI_DIR, file), replacements);
 }
 
+// Phones: rows that do not fit scroll or wrap instead of widening the page.
+const MOBILE_PATCHES = {
+  'tabs/tabs.svelte': [
+    [
+      "class={cn('group/tabs flex gap-2 data-horizontal:flex-col', className)}",
+      "class={cn('group/tabs flex min-w-0 gap-2 data-horizontal:flex-col', className)}",
+    ],
+  ],
+  'tabs/tabs-list.svelte': [
+    [
+      "base: 'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none',",
+      "base: 'group/tabs-list no-scrollbar inline-flex w-fit max-w-full items-center justify-center-safe rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-sm:group-data-horizontal/tabs:overflow-x-auto max-sm:group-data-horizontal/tabs:overflow-y-hidden',",
+    ],
+  ],
+  'tabs/tabs-trigger.svelte': [
+    [
+      "'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',",
+      "'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 max-sm:group-data-horizontal/tabs:after:bottom-0 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',",
+    ],
+  ],
+  'toggle-group/toggle-group.svelte': [
+    [
+      "'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch',",
+      "'group/toggle-group no-scrollbar flex w-fit max-w-full flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] max-sm:overflow-x-auto max-sm:overflow-y-hidden data-vertical:flex-col data-vertical:items-stretch',",
+    ],
+  ],
+  'pagination/pagination-content.svelte': [
+    [
+      "class={cn('flex items-center gap-0.5', className)}",
+      "class={cn('flex flex-wrap items-center justify-center gap-0.5', className)}",
+    ],
+  ],
+};
+for (const [file, replacements] of Object.entries(MOBILE_PATCHES)) {
+  patch(path.join(UI_DIR, file), replacements);
+}
+
 // i18n: the registry hardcodes English in a handful of places (sr-only labels,
 // aria-labels, pagination text, default titles). Route each through this
 // package's Paraglide catalog so consuming apps can translate them via

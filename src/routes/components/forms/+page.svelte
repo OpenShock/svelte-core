@@ -803,7 +803,9 @@
 >
   <div class="space-y-1">
     <Calendar type="single" bind:value={calendarValue} class="rounded-lg border" />
-    <p class="text-xs text-muted-foreground">single: {calendarValue?.toString() ?? 'none'}</p>
+    <p class="text-xs wrap-anywhere text-muted-foreground">
+      single: {calendarValue?.toString() ?? 'none'}
+    </p>
   </div>
   <div class="space-y-1">
     <Calendar
@@ -815,7 +817,7 @@
       maxValue={new CalendarDate(2030, 12, 31)}
       class="rounded-lg border"
     />
-    <p class="text-xs text-muted-foreground">
+    <p class="text-xs wrap-anywhere text-muted-foreground">
       captionLayout="dropdown", buttonVariant="outline": {calendarDropdown?.toString() ?? 'none'}
     </p>
   </div>
@@ -842,11 +844,11 @@
   </div>
   <div class="space-y-1">
     <Calendar type="single" captionLayout="dropdown-months" class="rounded-lg border" />
-    <p class="text-xs text-muted-foreground">captionLayout="dropdown-months"</p>
+    <p class="text-xs wrap-anywhere text-muted-foreground">captionLayout="dropdown-months"</p>
   </div>
   <div class="space-y-1">
     <Calendar type="single" captionLayout="dropdown-years" class="rounded-lg border" />
-    <p class="text-xs text-muted-foreground">captionLayout="dropdown-years"</p>
+    <p class="text-xs wrap-anywhere text-muted-foreground">captionLayout="dropdown-years"</p>
   </div>
   <div class="space-y-1">
     <Calendar
@@ -869,7 +871,7 @@
   class="flex-col items-start"
 >
   <RangeCalendar bind:value={range} numberOfMonths={2} class="rounded-lg border" />
-  <p class="text-xs text-muted-foreground">
+  <p class="text-xs wrap-anywhere text-muted-foreground">
     start: {range.start?.toString() ?? 'none'} · end: {range.end?.toString() ?? 'none'}
   </p>
 </Demo>
@@ -882,11 +884,13 @@
   <div class="flex flex-wrap gap-6">
     <div class="space-y-1">
       <DateTimePicker bind:date={dateTime} setDate={(d) => toast(`setDate: ${d.toString()}`)} />
-      <p class="text-xs text-muted-foreground">empty start: {dateTime?.toString() ?? 'none'}</p>
+      <p class="text-xs wrap-anywhere text-muted-foreground">
+        empty start: {dateTime?.toString() ?? 'none'}
+      </p>
     </div>
     <div class="space-y-1">
       <DateTimePicker bind:date={dateTimePreset} locale="en-GB" />
-      <p class="text-xs text-muted-foreground">
+      <p class="text-xs wrap-anywhere text-muted-foreground">
         preset, locale="en-GB": {dateTimePreset?.toString() ?? 'none'}
       </p>
       <div class="flex gap-2">
@@ -910,17 +914,17 @@
   <div class="flex flex-wrap items-end gap-8">
     <div class="space-y-1">
       <TimePicker bind:time />
-      <p class="text-xs text-muted-foreground">view="labels": {time?.toString()}</p>
+      <p class="text-xs wrap-anywhere text-muted-foreground">view="labels": {time?.toString()}</p>
     </div>
     <div class="space-y-1">
       <TimePicker bind:time={timeSecond} showSeconds />
-      <p class="text-xs text-muted-foreground">
+      <p class="text-xs wrap-anywhere text-muted-foreground">
         second view="labels", showSeconds: {timeSecond?.toString()}
       </p>
     </div>
     <div class="space-y-1">
       <TimePicker bind:time={timeWithSeconds} view="dotted" showSeconds />
-      <p class="text-xs text-muted-foreground">
+      <p class="text-xs wrap-anywhere text-muted-foreground">
         view="dotted", showSeconds: {timeWithSeconds?.toString()}
       </p>
     </div>
