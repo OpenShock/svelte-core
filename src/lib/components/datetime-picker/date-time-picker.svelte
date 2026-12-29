@@ -87,7 +87,7 @@
     )}
   >
     <CalendarIcon />
-    {date ? df.format(date.toDate()) : m.date_pick()}
+    <span class="min-w-0 truncate">{date ? df.format(date.toDate()) : m.date_pick()}</span>
   </Popover.Trigger>
   <Popover.Content bind:ref={contentRef} class="w-auto p-0">
     <div class="flex border-b p-2">
