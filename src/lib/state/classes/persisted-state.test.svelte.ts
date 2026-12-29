@@ -29,6 +29,13 @@ class NumberState extends PersistedState<number> {
   }
 }
 
+class ThrowingState extends PersistedState<string> {
+  protected override deserialize(raw: string | null): string {
+    if (raw === null) return this.defaultValue;
+    throw new Error('corrupt');
+  }
+}
+
 describe('PersistedState', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -117,12 +124,6 @@ describe('PersistedState', () => {
     });
 
     it('falls back to the default when a custom deserialize throws', () => {
-      class ThrowingState extends PersistedState<string> {
-        protected override deserialize(raw: string | null): string {
-          if (raw === null) return this.defaultValue;
-          throw new Error('corrupt');
-        }
-      }
       localStorage.setItem('bad-custom', 'anything');
       const state = new ThrowingState('bad-custom', 'default');
       expect(state.value).toBe('default');

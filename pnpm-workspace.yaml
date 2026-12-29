@@ -8,4 +8,9 @@ overrides:
   # Optional peer, used only by runed's useSearchParams, which bits-ui does not call.
   'runed>@sveltejs/kit:peer': ^2.21.0 || ^3.0.0
 
+# typescript-eslint still requires the JS compiler API from TypeScript 6.
+update:
+  ignoreDeps:
+    - typescript
+
 #trustPolicy: no-downgrade
