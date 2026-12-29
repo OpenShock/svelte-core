@@ -43,6 +43,7 @@
 		"./theme.css": "./src/lib/theme.css",
 		"./package.json": "./package.json",
 		"./components": "./src/lib/components/index.ts",
+		"./components/color-picker": "./src/lib/components/color-picker/index.ts",
 		"./components/datetime-picker": "./src/lib/components/datetime-picker/index.ts",
 		"./components/dialog-manager": "./src/lib/components/dialog-manager/index.ts",
 		"./components/input": "./src/lib/components/input/index.ts",

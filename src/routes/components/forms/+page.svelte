@@ -22,6 +22,7 @@
     User,
     X,
   } from '@lucide/svelte';
+  import * as ColorPicker from '@openshock/svelte-core/components/color-picker/index.js';
   import CopyInput from '@openshock/svelte-core/components/CopyInput.svelte';
   import PageHeader from '@openshock/svelte-core/components/PageHeader.svelte';
   import {
@@ -46,6 +47,7 @@
   import * as InputOTP from '@openshock/svelte-core/components/ui/input-otp/index.js';
   import { Label } from '@openshock/svelte-core/components/ui/label/index.js';
   import { RangeCalendar } from '@openshock/svelte-core/components/ui/range-calendar/index.js';
+  import * as Popover from '@openshock/svelte-core/components/ui/popover/index.js';
   import * as Select from '@openshock/svelte-core/components/ui/select/index.js';
   import { Slider } from '@openshock/svelte-core/components/ui/slider/index.js';
   import { Switch } from '@openshock/svelte-core/components/ui/switch/index.js';
@@ -54,6 +56,10 @@
   import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from 'bits-ui';
   import { toast } from 'svelte-sonner';
   import Demo from '../../_playground/Demo.svelte';
+
+  // Color picker
+  let color = $state('#e14a6d');
+  let colorPopover = $state('#3b82f6');
 
   // Label
   let labelChecked = $state(false);
@@ -872,6 +878,41 @@
   <p class="text-xs text-muted-foreground">
     start: {range.start?.toString() ?? 'none'} · end: {range.end?.toString() ?? 'none'}
   </p>
+</Demo>
+
+<Demo
+  title="Color picker"
+  description="Area, hue and alpha sliders, format select, one field per channel, and a compact version in a popover."
+  class="items-start"
+>
+  <ColorPicker.Root bind:value={color}>
+    <ColorPicker.Area />
+    <ColorPicker.HueSlider />
+    <ColorPicker.AlphaSlider />
+    <ColorPicker.FormatSelect />
+    <div class="grid grid-cols-4 gap-1">
+      <ColorPicker.ChannelInputs />
+      <ColorPicker.AlphaInput />
+    </div>
+    <p class="text-xs text-muted-foreground">value: {color}</p>
+  </ColorPicker.Root>
+  <ColorPicker.Root bind:value={colorPopover}>
+    <Popover.Root>
+      <Popover.Trigger>
+        {#snippet child({ props })}
+          <Button variant="outline" {...props}>
+            <span class="size-4 rounded-sm border" style:background={colorPopover}></span>
+            {colorPopover}
+          </Button>
+        {/snippet}
+      </Popover.Trigger>
+      <Popover.Content class="w-64">
+        <ColorPicker.Area />
+        <ColorPicker.HueSlider />
+        <ColorPicker.Input />
+      </Popover.Content>
+    </Popover.Root>
+  </ColorPicker.Root>
 </Demo>
 
 <Demo
