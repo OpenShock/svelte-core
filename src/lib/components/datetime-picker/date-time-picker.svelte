@@ -34,6 +34,7 @@
       weekday: 'long',
       month: 'long',
       day: 'numeric',
+      year: 'numeric',
       hour: 'numeric',
       minute: 'numeric',
       hourCycle: 'h23',
