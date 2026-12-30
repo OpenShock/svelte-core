@@ -18,6 +18,7 @@
 		"lint": "prettier --check . && eslint .",
 		"lint:package": "publint --strict",
 		"format": "prettier --write .",
+		"add-extra": "node scripts/add-extra.js",
 		"update-shadcn": "node scripts/update-shadcn.js",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run"
