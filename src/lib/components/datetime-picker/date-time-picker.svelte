@@ -82,13 +82,13 @@
     class={cn(
       buttonVariants({
         variant: 'outline',
-        class: 'w-[280px] justify-start text-left font-normal',
+        class: 'w-[280px] max-w-full justify-start text-left font-normal',
       }),
       !date && 'text-muted-foreground'
     )}
   >
     <CalendarIcon />
-    {date ? df.format(date.toDate()) : m.date_pick()}
+    <span class="min-w-0 truncate">{date ? df.format(date.toDate()) : m.date_pick()}</span>
   </Popover.Trigger>
   <Popover.Content bind:ref={contentRef} class="w-auto p-0">
     <div class="flex border-b p-2">

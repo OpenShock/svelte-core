@@ -29,7 +29,12 @@
       <p class="text-sm text-muted-foreground">{description}</p>
     {/if}
   </div>
-  <div class={cn('flex flex-wrap items-start gap-4 rounded-lg border bg-card p-6', className)}>
+  <div
+    class={cn(
+      'flex flex-wrap items-start gap-4 rounded-lg border bg-card p-3 sm:p-6 [&.flex-col]:flex-nowrap',
+      className
+    )}
+  >
     {@render children()}
   </div>
 </section>

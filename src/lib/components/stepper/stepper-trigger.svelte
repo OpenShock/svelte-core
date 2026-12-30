@@ -28,6 +28,7 @@
   onclick={handleClick}
   class={cn(
     'inline-flex items-center gap-3 focus-visible:outline-hidden',
+    root.orientation === 'horizontal' && 'max-sm:flex-col max-sm:gap-1 max-sm:text-center',
     isDisabled && 'cursor-not-allowed opacity-50',
     className
   )}

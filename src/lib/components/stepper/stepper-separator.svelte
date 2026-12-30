@@ -14,7 +14,9 @@
   data-orientation={root.orientation}
   class={cn(
     'bg-muted-foreground/40 transition-colors',
-    root.orientation === 'horizontal' ? 'h-0.5 flex-1' : 'mx-auto w-0.5 flex-1',
+    root.orientation === 'horizontal'
+      ? 'h-0.5 flex-1 max-sm:mt-[15px] max-sm:min-w-2'
+      : 'mx-auto w-0.5 flex-1',
     item.state === 'completed' && 'bg-primary',
     className
   )}

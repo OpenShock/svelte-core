@@ -463,7 +463,7 @@
     {orientation}
     {linear}
     onValueChange={(v) => toast(`Step ${v}: ${setupSteps[v - 1].title}`)}
-    class={orientation === 'vertical' ? 'flex-row gap-8' : ''}
+    class={orientation === 'vertical' ? 'flex-col sm:flex-row sm:gap-8' : ''}
   >
     <Stepper.Nav class={orientation === 'horizontal' ? 'w-full items-start' : 'items-start'}>
       {#each setupSteps as s, i (s.title)}
@@ -482,7 +482,7 @@
           </Stepper.Trigger>
           {#if i < setupSteps.length - 1}
             <Stepper.Separator
-              class={orientation === 'horizontal' ? 'mt-4 min-w-6' : 'mx-0 ml-4 min-h-8'}
+              class={orientation === 'horizontal' ? 'mt-4 min-w-2 sm:min-w-6' : 'mx-0 ml-4 min-h-8'}
             />
           {/if}
         </Stepper.Item>
@@ -820,7 +820,7 @@
   description="BasicTags, OpenGraphTags and the Twitter card components render nothing visible; they write into <svelte:head>. They're mounted on this page with the props below."
   class="flex-col items-stretch"
 >
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <div>
       <p class="mb-1 text-sm font-medium">BasicTags</p>
       <pre class="overflow-x-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(

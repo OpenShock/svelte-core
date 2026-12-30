@@ -17,7 +17,7 @@
 
 <div class={cn('mb-4 w-full', className)}>
   <div class="flex w-full flex-wrap items-center gap-x-2 gap-y-1">
-    <h1 class="text-3xl font-bold">
+    <h1 class="min-w-0 text-2xl font-bold wrap-break-word sm:text-3xl">
       {title}
     </h1>
     {#if children}

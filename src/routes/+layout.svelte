@@ -70,7 +70,7 @@
           <LightSwitch />
         </div>
       </header>
-      <main class="mx-auto w-full max-w-5xl space-y-10 p-6">
+      <main class="mx-auto w-full max-w-5xl space-y-10 p-3 sm:p-6">
         {@render children()}
       </main>
     </Sidebar.Inset>
