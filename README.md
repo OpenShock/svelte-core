@@ -144,6 +144,18 @@ project customizations, run `pnpm run update-shadcn`. See
 [`src/lib/components/ui/README.md`](src/lib/components/ui/README.md) for the list of
 customizations.
 
+### Adding components from shadcn-svelte-extras
+
+`pnpm add-extra <name>...` copies components from
+[shadcn-svelte-extras](https://www.shadcn-svelte-extras.com) into `src/lib/components/`,
+together with the hooks and helpers they need. It adapts the imports, adds the export and
+the license, and lists npm packages that are missing. Don't use the shadcn CLI for these: it
+overwrites our `ui/` components.
+
+They are ours to change afterwards, for example to translate their texts. Running the
+command again for a component we already have overwrites it with the current upstream
+version, so use the git diff to keep our changes.
+
 ## Security
 
 Found a security vulnerability? **Please do not open a public issue.** Report it privately as described in the [OpenShock security policy](https://github.com/OpenShock/.github/blob/master/SECURITY.md).
