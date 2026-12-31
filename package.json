@@ -93,6 +93,7 @@
 		"./components/ui/toggle": "./src/lib/components/ui/toggle/index.ts",
 		"./components/ui/toggle-group": "./src/lib/components/ui/toggle-group/index.ts",
 		"./components/ui/tooltip": "./src/lib/components/ui/tooltip/index.ts",
+		"./components/underline-tabs": "./src/lib/components/underline-tabs/index.ts",
 		"./hooks": "./src/lib/hooks/index.ts",
 		"./i18n": "./src/lib/i18n/index.ts",
 		"./inputvalidation": "./src/lib/inputvalidation/index.ts",

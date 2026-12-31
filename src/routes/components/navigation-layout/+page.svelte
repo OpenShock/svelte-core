@@ -33,6 +33,7 @@
     TwitterSummaryTags,
   } from '@openshock/svelte-core/components/metadata/index.js';
   import * as Stepper from '@openshock/svelte-core/components/stepper/index.js';
+  import * as UnderlineTabs from '@openshock/svelte-core/components/underline-tabs/index.js';
   import {
     ChromeLogo,
     CloudflareLogo,
@@ -434,6 +435,25 @@
       <Tabs.Trigger value="b">Second</Tabs.Trigger>
     </Tabs.List>
   </Tabs.Root>
+</Demo>
+
+<!-- Underline tabs -->
+<Demo
+  title="UnderlineTabs"
+  description="Root (bindable value), List, Trigger and Content. The line slides to the active tab."
+  class="flex-col items-stretch"
+>
+  <UnderlineTabs.Root bind:value={tab}>
+    <UnderlineTabs.List>
+      <UnderlineTabs.Trigger value="overview">Overview</UnderlineTabs.Trigger>
+      <UnderlineTabs.Trigger value="shockers">Shockers</UnderlineTabs.Trigger>
+      <UnderlineTabs.Trigger value="shares">Shares</UnderlineTabs.Trigger>
+      <UnderlineTabs.Trigger value="logs" disabled>Logs</UnderlineTabs.Trigger>
+    </UnderlineTabs.List>
+    <UnderlineTabs.Content value="overview">3 hubs online.</UnderlineTabs.Content>
+    <UnderlineTabs.Content value="shockers">Petrainer #1, Petrainer #2.</UnderlineTabs.Content>
+    <UnderlineTabs.Content value="shares">2 share links.</UnderlineTabs.Content>
+  </UnderlineTabs.Root>
 </Demo>
 
 <!-- Stepper -->

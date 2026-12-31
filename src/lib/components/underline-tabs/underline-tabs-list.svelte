@@ -1,0 +1,34 @@
+<script lang="ts">
+  import { Tabs as TabsPrimitive } from 'bits-ui';
+  import { cn } from '@openshock/svelte-core/utils/shadcn.js';
+
+  let {
+    ref = $bindable(null),
+    class: className,
+    children,
+    ...restProps
+  }: TabsPrimitive.ListProps = $props();
+</script>
+
+<TabsPrimitive.List
+  bind:ref
+  data-slot="underline-tabs-list"
+  class={cn(
+    'relative inline-flex h-9 w-full max-w-full items-center justify-start overflow-x-auto overflow-y-hidden text-muted-foreground shadow-[inset_0_-1px_0_0_var(--color-border)]',
+    className
+  )}
+  {...restProps}
+>
+  {@render children?.()}
+</TabsPrimitive.List>
+
+<style>
+  :global([data-slot='underline-tabs-list']) {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  :global([data-slot='underline-tabs-list']::-webkit-scrollbar) {
+    display: none;
+  }
+</style>
